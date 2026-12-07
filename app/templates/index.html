@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BriefReady — Verified Client Briefs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        ink: '#0f222d',
+        paper: '#e9eff2',
+        tide: '#0b6e6e',
+        flag: '#f2b632'
+      },
+      fontFamily: {
+        display: ['"Bricolage Grotesque"', 'sans-serif'],
+        sans: ['"Public Sans"', 'sans-serif']
+      }
+    }
+  }
+}
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<style>
+[x-cloak] { display: none !important; }
+:focus-visible { outline: 2px solid #0b6e6e; outline-offset: 2px; }
+</style>
+</head>
+<body class="min-h-screen bg-paper text-ink font-sans antialiased selection:bg-flag/50" x-data="app()" x-cloak>
+
+  <!-- Brand Header -->
+  <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-ink/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M9 15l2 2 4-4" stroke="#f2b632" stroke-width="2.3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight leading-none">BriefReady</h1>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-tide/10 text-tide border border-tide/20">No invented scope</span>
+          </div>
+          <p class="text-xs sm:text-sm text-ink/70 mt-1">Separates proven client facts from guesses, gaps, and unconfirmed claims. Nothing is saved; it all lives in this tab.</p>
+        </div>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-2 text-xs text-ink/60 bg-paper px-3 py-1.5 rounded-full border border-ink/10">
+        <span class="w-2 h-2 rounded-full bg-tide"></span>
+        <span>Tab-local session only</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 px-4 sm:px-6 py-6 max-w-7xl mx-auto">
+
+    <!-- Left Column: Client Request -->
+    <section class="lg:sticky lg:top-24 self-start space-y-4">
+      <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="space-y-2">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-ink/60">Try a sample</span>
+          <div class="flex flex-wrap gap-2">
+            <template x-for="(p, idx) in presets" :key="p.name + '-' + idx">
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-full border border-ink/15 bg-paper/70 text-xs sm:text-sm font-medium text-ink hover:bg-tide hover:text-white hover:border-tide transition"
+                @click="raw=p.text; editing=true; error=''"
+                x-text="p.name">
+              </button>
+            </template>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-1 border-t border-ink/10">
+          <div>
+            <h2 class="font-display text-lg font-bold">Client message</h2>
+            <p class="text-xs text-ink/60" x-show="!editing && result">Verified quotes are highlighted in amber.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" x-show="raw.trim()" class="text-xs sm:text-sm text-ink/70 hover:text-ink underline underline-offset-2" @click="clearAll()">Clear</button>
+            <button type="button" x-show="result && !editing" class="text-xs sm:text-sm font-medium text-tide hover:underline underline-offset-2" @click="editing=true">Edit request</button>
+          </div>
+        </div>
+
+        <div x-show="editing" class="relative">
+          <textarea
+            x-model="raw"
+            rows="11"
+            maxlength="8000"
+            placeholder="Paste the client's email, chat log, or voice-note transcript here..."
+            class="w-full rounded-xl border border-ink/20 bg-paper/40 focus:bg-white p-3.5 text-sm leading-relaxed transition">
+          </textarea>
+          <div class="mt-1.5 flex items-center justify-between text-xs text-ink/50">
+            <span>Max 8,000 characters</span>
+            <span x-text="`${raw.length} / 8000`"></span>
+          </div>
+        </div>
+
+        <div x-show="!editing" class="rounded-xl bg-paper/50 border border-ink/15 p-3.5 text-sm leading-relaxed whitespace-pre-wrap">
+          <template x-for="(s,i) in segments" :key="i">
+            <span :class="s.hl ? 'bg-flag/50 border-b-2 border-flag rounded-sm px-0.5 font-medium' : ''" x-text="s.t"></span>
+          </template>
+        </div>
+
+        <div x-show="result && raw!==auditedText" class="rounded-lg bg-flag/20 border border-flag/50 px-3 py-2 text-xs sm:text-sm text-ink">
+          The message changed since the last audit. Run it again to refresh.
+        </div>
+
+        <button
+          type="button"
+          class="w-full rounded-xl bg-ink hover:bg-tide text-white py-3 px-4 font-semibold text-sm shadow-sm transition disabled:opacity-45 disabled:hover:bg-ink flex items-center justify-center gap-2"
+          :disabled="loading || !raw.trim()"
+          @click="run()">
+          <svg x-show="loading" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" class="opacity-25"/>
+            <path d="M21 12a9 9 0 0 0-9-9" class="opacity-90"/>
+          </svg>
+          <span x-text="loading ? 'Checking the request…' : 'Audit this request'"></span>
+        </button>
+
+        <p x-show="error" class="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs sm:text-sm text-red-800" x-text="error" role="alert"></p>
+      </div>
+    </section>
+
+    <!-- Right Column: Audit Results -->
+    <section class="space-y-6 min-w-0">
+
+      <!-- Empty State with Why BriefReady Differs from Raw Chat -->
+      <div x-show="!result" class="rounded-2xl bg-white/80 border border-ink/10 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="space-y-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-tide">Why not just ask a chatbot?</span>
+          <h2 class="font-display text-xl font-bold text-ink">Chatbots sound complete; BriefReady shows what is actually proven.</h2>
+          <p class="text-sm text-ink/75 leading-relaxed">
+            A general chat model often smooths over missing specs or treats wishful claims as agreed scope. BriefReady checks quotes against the message, flags vague or missing items, and locks unconfirmed details to <span class="font-medium text-ink">To be confirmed</span>.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+          <div class="rounded-xl bg-paper/60 border border-ink/10 p-3.5 space-y-1">
+            <p class="font-semibold text-ink">Verbatim quote proof</p>
+            <p class="text-xs text-ink/70 leading-relaxed">Confirmed items link back to exact words in the client's message instead of quiet assumptions.</p>
+          </div>
+          <div class="rounded-xl bg-paper/60 border border-ink/10 p-3.5 space-y-1">
+            <p class="font-semibold text-ink">Locked To be confirmed guardrails</p>
+            <p class="text-xs text-ink/70 leading-relaxed">Gaps and unverified claims stay locked until you clarify them with the client.</p>
+          </div>
+        </div>
+      </div>
+
+      <template x-if="result">
+        <div class="space-y-6">
+
+          <!-- Short Summary Card -->
+          <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-xl font-bold">Short summary</h2>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-paper text-ink/75 border border-ink/10"
+                x-text="`${result.guardrail.verified_quotes} verified · ${result.guardrail.locked_items} TBC`"></span>
+            </div>
+            <p class="max-w-prose text-sm sm:text-base leading-relaxed text-ink/90" x-text="result.summary"></p>
+            <p class="text-xs text-ink/60 pt-2 border-t border-ink/10"
+              x-text="`${result.guardrail.verified_quotes} quotes verified in the text · ${result.guardrail.locked_items} items locked as To be confirmed · ${result.guardrail.downgraded.length} downgraded`"></p>
+          </div>
+
+          <!-- Unclear and Missing -->
+          <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl font-bold">Unclear and missing</h2>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-flag/30 text-ink" x-text="gaps.length"></span>
+            </div>
+            <p x-show="!gaps.length" class="text-sm text-ink/70">Nothing flagged. Every instruction is backed by a quote.</p>
+            <ul class="space-y-2.5">
+              <template x-for="(a, idx) in gaps" :key="(a.topic || 'gap') + '-' + idx">
+                <li class="rounded-xl bg-paper/50 border border-ink/10 border-l-4 border-l-flag p-3.5 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-sm text-ink" x-text="a.topic"></span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-flag/35 text-ink"
+                      x-text="a.status==='missing' ? 'Not mentioned' : (a.verdict ? a.verdict.charAt(0).toUpperCase() + a.verdict.slice(1) : 'Unclear')"></span>
+                  </div>
+                  <p class="text-sm text-ink/80 leading-relaxed" x-text="a.reason"></p>
+                  <p x-show="a.quote" class="text-xs pt-1">
+                    <span class="text-ink/60 mr-1">Quote:</span>
+                    <span class="bg-flag/50 rounded px-1 py-0.5 font-medium" x-text="a.quote"></span>
+                  </p>
+                </li>
+              </template>
+            </ul>
+          </div>
+
+          <!-- Questions for the Client -->
+          <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-xl font-bold">Questions for the client</h2>
+              <div class="flex items-center gap-2" x-show="result.questions.length">
+                <button
+                  type="button"
+                  class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-tide text-white hover:bg-ink transition"
+                  @click="copy(followUpText(),'followup')"
+                  x-text="copied==='followup' ? 'Copied follow-up' : 'Copy client follow-up'">
+                </button>
+                <button
+                  type="button"
+                  class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-ink/15 hover:bg-paper transition"
+                  @click="copy(result.questions.map(q=>`${q.rank}. ${q.question}`).join('\n'),'qs')"
+                  x-text="copied==='qs' ? 'Copied' : 'Copy all'">
+                </button>
+              </div>
+            </div>
+            <p x-show="!result.questions.length" class="text-sm text-ink/70">No follow-up questions needed.</p>
+            <ol class="space-y-2">
+              <template x-for="(q, idx) in result.questions" :key="(q.rank ?? idx) + '-' + idx">
+                <li class="flex items-start gap-3 rounded-xl bg-paper/50 border border-ink/10 p-3">
+                  <span class="w-6 h-6 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" x-text="q.rank"></span>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm text-ink leading-snug" x-text="q.question"></p>
+                    <p x-show="q.topic" class="text-[11px] text-ink/55 mt-0.5" x-text="q.topic"></p>
+                  </div>
+                  <button
+                    type="button"
+                    class="text-xs font-medium px-2.5 py-1 rounded-md border border-ink/15 bg-white hover:bg-paper shrink-0 transition"
+                    @click="copy(q.question,'q'+idx)"
+                    x-text="copied==='q'+idx ? 'Copied' : 'Copy'">
+                  </button>
+                </li>
+              </template>
+            </ol>
+          </div>
+
+          <!-- Suggestions -->
+          <div x-show="result.suggestions.length" class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
+            <div>
+              <h2 class="font-display text-xl font-bold">Suggestions for this request</h2>
+              <p class="text-xs sm:text-sm text-ink/70 mt-0.5">Optional ideas grounded in a quote—never treated as scope unless confirmed.</p>
+            </div>
+            <ul class="space-y-2.5">
+              <template x-for="(s, idx) in result.suggestions" :key="(s.id || 'sug') + '-' + idx">
+                <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-paper/50 border border-ink/10 p-3.5">
+                  <div class="space-y-1 flex-1 min-w-0">
+                    <p class="text-sm font-medium text-ink" x-text="s.text"></p>
+                    <p x-show="s.quote" class="text-xs text-ink/65">
+                      Based on: <span class="bg-flag/50 rounded px-1 py-0.5" x-text="s.quote"></span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="text-xs font-semibold rounded-lg border border-tide/30 bg-tide/10 text-tide hover:bg-tide hover:text-white px-3 py-1.5 disabled:opacity-45 disabled:hover:bg-tide/10 disabled:hover:text-tide shrink-0 transition"
+                    :disabled="added.includes(s.id)"
+                    @click="add(s)"
+                    x-text="added.includes(s.id) ? 'Added' : 'Add to ' + (s.category==='deliverable' ? 'checklist' : 'brief')">
+                  </button>
+                </li>
+              </template>
+            </ul>
+          </div>
+
+          <!-- Brief & Deliverables Checklist -->
+          <template x-for="sec in [{k:'brief',t:'Brief'},{k:'checklist',t:'Deliverables checklist'}]" :key="sec.k">
+            <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-display text-xl font-bold" x-text="sec.t"></h2>
+                <button
+                  type="button"
+                  class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-ink/15 hover:bg-paper transition"
+                  @click="copy(toText(sec.k),sec.k)"
+                  x-text="copied===sec.k ? 'Copied' : 'Copy'">
+                </button>
+              </div>
+              <p x-show="!result[sec.k].length" class="text-sm text-ink/70">No items yet.</p>
+              <ul class="space-y-2.5">
+                <template x-for="(it, idx) in result[sec.k]" :key="sec.k + '-' + (it.id || idx) + '-' + idx">
+                  <li class="rounded-xl bg-paper/40 border border-ink/10 p-3.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <input
+                          x-show="sec.k==='checklist'"
+                          type="checkbox"
+                          :id="'chk-'+sec.k+'-'+idx"
+                          :checked="Boolean(it.done)"
+                          @change="it.done = $event.target.checked"
+                          class="w-4 h-4 rounded border-ink/30 text-tide focus:ring-tide">
+                        <label class="text-sm font-semibold text-ink truncate" :for="'f-'+sec.k+'-'+idx" x-text="it.label"></label>
+                      </div>
+                      <span
+                        class="text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0"
+                        :class="it.locked ? 'bg-flag/35 text-ink' : 'bg-tide/10 text-tide'"
+                        x-text="it.locked ? 'To be confirmed' : 'Verified'">
+                      </span>
+                    </div>
+
+                    <input
+                      :id="'f-'+sec.k+'-'+idx"
+                      x-model="it.value"
+                      @input="enforceUnconfirmed(it)"
+                      :class="it.locked || (it.value || '').trim().toLowerCase() === 'to be confirmed' ? 'bg-flag/25 italic border-flag/50' : 'bg-white border-ink/15'"
+                      class="w-full rounded-lg px-3 py-2 text-sm border transition">
+
+                    <p x-show="it.source_quote" class="text-xs text-ink/60">
+                      Source: <span class="bg-flag/50 rounded px-1 py-0.5" x-text="it.source_quote"></span>
+                    </p>
+                    <p x-show="it.locked" class="text-xs text-ink/60">
+                      Unverified until confirmed by the client — stays To be confirmed unless explicitly resolved.
+                    </p>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </template>
+
+        </div>
+      </template>
+    </section>
+  </main>
+
+<script id="presets-data" type="application/json">{{ presets|tojson }}</script>
+<script>
+function loadPresets(){
+  const el = document.getElementById('presets-data');
+  if(!el) return [];
+  try {
+    const parsed = JSON.parse(el.textContent || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function app(){return{
+  presets: loadPresets(),
+  raw:'', auditedText:'', editing:true, loading:false, error:'', result:null, copied:'', added:[],
+  get gaps(){return this.result ? this.result.audit.filter(a=>a.status!=='confirmed') : []},
+  get segments(){
+    const t=this.auditedText||this.raw, r=[];
+    if(this.result) {
+      for(const a of this.result.audit){
+        if(a.quote_verified && a.quote){
+          let pos = 0;
+          while(pos < t.length){
+            const idx = t.indexOf(a.quote, pos);
+            if(idx < 0) break;
+            r.push([idx, idx + a.quote.length]);
+            pos = idx + Math.max(a.quote.length, 1);
+          }
+        }
+      }
+    }
+    r.sort((a,b)=>a[0]-b[0]); const m=[];
+    for(const x of r){const l=m[m.length-1]; if(l&&x[0]<=l[1]) l[1]=Math.max(l[1],x[1]); else m.push([...x])}
+    const out=[]; let p=0;
+    for(const [s,e] of m){ if(s>p) out.push({t:t.slice(p,s),hl:false}); out.push({t:t.slice(s,e),hl:true}); p=e }
+    if(p<t.length) out.push({t:t.slice(p),hl:false});
+    return out;
+  },
+  clearAll(){
+    this.raw=''; this.auditedText=''; this.result=null; this.added=[]; this.error=''; this.editing=true;
+  },
+  enforceUnconfirmed(it){
+    if(it.locked && (!it.value || !it.value.trim() || it.value.trim().toLowerCase() !== 'to be confirmed')){
+      it.value = 'To be confirmed';
+    }
+  },
+  async run(){
+    this.loading=true; this.error='';
+    try{
+      const res=await fetch('/api/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:this.raw})});
+      const contentType=res.headers.get('content-type')||'';
+      const data=contentType.includes('application/json') ? await res.json() : {};
+      if(!res.ok) throw new Error(typeof data.detail==='string' ? data.detail : 'Check that the message is not empty or too long.');
+      this.result=data; this.auditedText=this.raw; this.added=[]; this.editing=false;
+    }catch(e){this.error=e.message||'Something went wrong. Try again.'}
+    finally{this.loading=false}
+  },
+  add(s){
+    const targetKey = s.category==='deliverable' ? 'checklist' : 'brief';
+    const uniqueId = 'x-' + (s.id || Date.now()) + '-' + this.result[targetKey].length;
+    this.result[targetKey].push({id:uniqueId,label:s.text,value:'To be confirmed',status:'to_confirm',source_quote:s.quote,locked:true,done:false});
+    this.added.push(s.id);
+  },
+  followUpText(){
+    if(!this.result) return '';
+    const lines = ['Quick clarifications before we lock the brief:'];
+    for(const q of this.result.questions){
+      lines.push(`${q.rank}. ${q.question}`);
+    }
+    const tbc = [...(this.result.brief||[]), ...(this.result.checklist||[])]
+      .filter(i => i.locked || (i.value||'').trim().toLowerCase() === 'to be confirmed')
+      .map(i => i.label);
+    if(tbc.length){
+      lines.push('', 'Still to confirm: ' + tbc.join(', ') + '.');
+    }
+    return lines.join('\n');
+  },
+  toText(k){
+    return this.result[k].map(i=>{
+      if(k==='checklist'){
+        const mark = i.done ? 'x' : ' ';
+        return `[${mark}] ${i.label}: ${i.value}`;
+      }
+      return `- ${i.label}: ${i.value}`;
+    }).join('\n');
+  },
+  async copy(text,key){try{await navigator.clipboard.writeText(text); this.copied=key; setTimeout(()=>{if(this.copied===key)this.copied=''},1500)}catch(e){this.error='Copy was blocked by the browser.'}}
+}}
+</script>
+</body>
+</html>
