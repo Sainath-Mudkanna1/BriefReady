@@ -140,3 +140,6 @@ class AuditResult(BaseModel):
     @property
     def review_gate_count(self) -> int:
         return self.report.downgraded + sum(1 for a in self.assumption_risks if not a.has_verbatim_quote)
+
+AuditResponse = AuditResult
+
