@@ -5,6 +5,15 @@ from google.genai import types
 from app.guardrails import enforce_guardrails
 from app.schemas import AuditResult, ClientProfileContext
 
+
+class GeminiConfigError(RuntimeError):
+    """Raised when Gemini API configuration is missing or invalid."""
+
+
+class GeminiError(RuntimeError):
+    """Raised when a Gemini request or response validation fails."""
+
+
 SYSTEM_INSTRUCTION = """You are BriefReady, an evidence-first scope auditor for freelancers and client service teams.
 Analyze the client message strictly against what is explicitly stated. Never invent requirements, dates, budgets, tools, or deliverables.
 
@@ -26,35 +35,44 @@ Rules:
 def evaluate_request(message: str, profile: Optional[ClientProfileContext] = None) -> AuditResult:
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not configured.")
+        raise GeminiConfigError("GEMINI_API_KEY is not configured.")
 
     model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    client = genai.Client(api_key=api_key)
+    try:
+        client = genai.Client(api_key=api_key)
 
-    profile_text = ""
-    if profile:
-        profile_text = (
-            f"\nReference Profile: {profile.name}\n"
-            f"- Preferred Tech Stack: {profile.tech_stack or 'Not specified'}\n"
-            f"- Standard Timeline Rule: {profile.standard_timeline or 'Not specified'}\n"
-            f"- Agency / Guardrail Rules: {profile.agency_rules or 'Not specified'}\n"
+        profile_text = ""
+        if profile:
+            profile_text = (
+                f"\nReference Profile: {profile.name}\n"
+                f"- Preferred Tech Stack: {profile.tech_stack or 'Not specified'}\n"
+                f"- Standard Timeline Rule: {profile.standard_timeline or 'Not specified'}\n"
+                f"- Agency / Guardrail Rules: {profile.agency_rules or 'Not specified'}\n"
+            )
+
+        prompt = f"{profile_text}\nClient Message:\n\"\"\"\n{message}\n\"\"\""
+
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_INSTRUCTION,
+                response_mime_type="application/json",
+                response_schema=AuditResult,
+                temperature=0.15,
+            ),
         )
-
-    prompt = f"{profile_text}\nClient Message:\n\"\"\"\n{message}\n\"\"\""
-
-    response = client.models.generate_content(
-        model=model_name,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
-            response_mime_type="application/json",
-            response_schema=AuditResult,
-            temperature=0.15,
-        ),
-    )
+    except GeminiConfigError:
+        raise
+    except Exception as exc:
+        raise GeminiError(f"Gemini request failed: {exc}") from exc
 
     if not response.text:
-        raise RuntimeError("Empty response returned from Gemini.")
+        raise GeminiError("Empty response returned from Gemini.")
 
-    parsed = AuditResult.model_validate_json(response.text)
+    try:
+        parsed = AuditResult.model_validate_json(response.text)
+    except Exception as exc:
+        raise GeminiError(f"Failed to parse Gemini response: {exc}") from exc
+
     return enforce_guardrails(parsed, message)
