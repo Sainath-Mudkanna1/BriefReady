@@ -1,125 +1,86 @@
-"""Pydantic v2 models. AI* models are the (lenient) shape Gemini returns;
-everything else is strict and enforces the "To be confirmed" lock."""
-from typing import Literal, Optional
-
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-
-TBC = "To be confirmed"
-Category = Literal["brief", "deliverable"]
-AIVerdict = Literal["clear", "vague", "ambiguous", "inaccurate", "missing"]
+﻿from typing import List, Literal, Optional
+from pydantic import BaseModel, Field
 
 
-# ---- Gemini structured-output shape ---------------------------------------
-class AIItem(BaseModel):
-    topic: str
-    category: Category
-    verdict: AIVerdict
-    quote: Optional[str] = None  # copied verbatim from the request when present
-    reason: str
-    question: Optional[str] = None
-    priority: int = Field(3, ge=1, le=5)  # 5 = ask first
+class ClientProfileContext(BaseModel):
+    name: str = "General Freelance Baseline"
+    tech_stack: str = ""
+    standard_timeline: str = ""
+    agency_rules: str = ""
 
 
-class AISuggestion(BaseModel):
-    text: str
-    category: Category
-    quote: Optional[str] = None  # request text that motivates the suggestion
-
-
-class AIEvaluation(BaseModel):
-    summary: str
-    items: list[AIItem] = Field(default_factory=list)
-    suggestions: list[AISuggestion] = Field(default_factory=list)
-
-
-# ---- Strict app models -----------------------------------------------------
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-
-class ClientProfileContext(Strict):
-    name: str = Field(default="General", max_length=120)
-    tech_stack: str = Field(default="", max_length=300)
-    standard_timeline: str = Field(default="", max_length=300)
-    agency_rules: list[str] = Field(default_factory=list, max_length=20)
-
-
-class AuditRequest(Strict):
-    text: str = Field(max_length=8000)
+class AuditRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=12000)
     profile: Optional[ClientProfileContext] = None
 
-    @field_validator("text")
-    @classmethod
-    def _not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("Paste a client request to audit.")
-        return v
 
-
-class AuditItem(Strict):
-    topic: str
-    category: Category
-    status: Literal["confirmed", "unclear", "missing"]
-    verdict: Optional[AIVerdict] = None
-    quote: Optional[str] = None
-    quote_verified: bool = False
-    reason: str
-
-    @model_validator(mode="after")
-    def _confirmed_needs_verified_quote(self):
-        if self.status == "confirmed" and not (self.quote and self.quote_verified):
-            raise ValueError("Confirmed items require a verified verbatim quote.")
-        return self
-
-
-class RankedQuestion(Strict):
-    rank: int
-    topic: str
-    question: str
-
-
-class EditableItem(Strict):
-    id: str
+class ConfirmedItem(BaseModel):
     label: str
-    value: str
-    status: Literal["confirmed", "to_confirm"]
-    source_quote: Optional[str] = None
-    locked: bool = False
-
-    @model_validator(mode="after")
-    def _lock(self):
-        if self.status == "to_confirm":
-            self.value, self.locked = TBC, True
-        elif not self.source_quote:
-            raise ValueError("Confirmed items require a source quote.")
-        return self
+    detail: str
+    quote: str
+    verified: bool = False
+    needs_review: bool = False
 
 
-class Suggestion(Strict):
-    id: str
-    text: str
-    category: Category
-    quote: Optional[str] = None
-    value: Literal["To be confirmed"] = TBC  # suggestions are never scope
-
-
-class Downgrade(Strict):
-    topic: str
+class FlaggedItem(BaseModel):
+    item: str
     reason: str
+    quote: Optional[str] = None
+    locked_status: Literal["To be confirmed"] = "To be confirmed"
 
 
-class GuardrailReport(Strict):
-    verified_quotes: int
-    locked_items: int
-    downgraded: list[Downgrade]
-    dropped_suggestions: int
+class ClarificationQuestion(BaseModel):
+    question: str
+    priority: Literal["must_answer", "confirm_later"] = "must_answer"
+    related_to: str = ""
 
 
-class AuditResponse(Strict):
-    summary: str
-    audit: list[AuditItem]
-    questions: list[RankedQuestion]
-    suggestions: list[Suggestion]
-    brief: list[EditableItem]
-    checklist: list[EditableItem]
-    guardrail: GuardrailReport
+class ScopeBoundaryMatrix(BaseModel):
+    in_scope: List[str] = Field(default_factory=list)
+    out_of_scope: List[str] = Field(default_factory=list)
+    needs_sign_off: List[str] = Field(default_factory=list)
+
+
+class MissingSpecItem(BaseModel):
+    category: Literal["Design & Assets", "Tech & Integrations", "Timeline & Budget", "Access & Approvals"] = "Tech & Integrations"
+    gap: str
+    blocking_question: str
+    quote: Optional[str] = None
+
+
+class AssumptionRiskItem(BaseModel):
+    assumption: str
+    risk_if_assumed: str
+    quote: Optional[str] = None
+    has_verbatim_quote: bool = False
+
+
+class DependencyTriggerItem(BaseModel):
+    trigger: str
+    depends_on: str
+    scope_impact: str
+    quote: Optional[str] = None
+
+
+class ClientClarificationDraft(BaseModel):
+    must_answer_first: List[str] = Field(default_factory=list)
+    confirm_later: List[str] = Field(default_factory=list)
+    ready_message: str = ""
+
+
+class AuditResult(BaseModel):
+    short_summary: str
+    confirmed_brief: List[ConfirmedItem] = Field(default_factory=list)
+    deliverables_checklist: List[ConfirmedItem] = Field(default_factory=list)
+    unclear_or_missing: List[FlaggedItem] = Field(default_factory=list)
+    clarification_questions: List[ClarificationQuestion] = Field(default_factory=list)
+    suggestions: List[ConfirmedItem] = Field(default_factory=list)
+    scope_matrix: ScopeBoundaryMatrix = Field(default_factory=ScopeBoundaryMatrix)
+    missing_specs: List[MissingSpecItem] = Field(default_factory=list)
+    assumption_risks: List[AssumptionRiskItem] = Field(default_factory=list)
+    dependency_triggers: List[DependencyTriggerItem] = Field(default_factory=list)
+    clarification_draft: ClientClarificationDraft = Field(default_factory=ClientClarificationDraft)
+    verified_quote_count: int = 0
+    locked_count: int = 0
+    downgraded_count: int = 0
+    review_gate_count: int = 0

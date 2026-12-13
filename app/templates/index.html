@@ -1,1131 +1,664 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<meta name="google-site-verification" content="3HyDALqeLcvgqijdj5i9POxGfahAfhOevt8wotRNig8">
-
-<title>BriefReady — Verified Client Briefs</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-
-<script src="https://cdn.tailwindcss.com"></script>
-
-<script>
-tailwind.config = {
-  theme: {
-    extend: {
-      colors: {
-        ink: '#0f222d',
-        paper: '#e9eff2',
-        tide: '#0b6e6e',
-        flag: '#f2b632'
-      },
-      fontFamily: {
-        display: ['"Bricolage Grotesque"', 'sans-serif'],
-        sans: ['"Public Sans"', 'sans-serif']
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="3HyDALqeLcvgqijdj5i9POxGfahAfhOevt8wotRNig8" />
+  <title>BriefReady — Evidence-First Scope & Brief Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { ink: '#111a2b', paper: '#f7f3ec', tide: '#1c3557', flag: '#b8924a' },
+          fontFamily: { display: ['Fraunces', 'serif'], sans: ['Inter', 'sans-serif'] }
+        }
       }
     }
-  }
-}
-</script>
-
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script>
-tailwind.config = {
-  theme: { extend: {
-    colors: { ink:'#111a2b', paper:'#f7f3ec', tide:'#1c3557', flag:'#b8924a' },
-    fontFamily: { display:['Fraunces','serif'], sans:['Inter','sans-serif'] }
-  }}
-}
-</script>
-<style>
-[x-cloak]{display:none!important}
-html{scroll-behavior:smooth;font-size:17px}
-
-:root{
-  --navy:#111a2b; --navy2:#1c3557; --gold:#b8924a; --gold-soft:rgba(184,146,74,.16);
-  --ivory:#f7f3ec; --card:#fffdf9; --line:rgba(17,26,43,.10); --muted:#6b7280;
-  --shadow:0 24px 60px -24px rgba(17,26,43,.18), 0 2px 6px rgba(17,26,43,.04);
-}
-
-body{
-  background:
-    radial-gradient(ellipse at 0% 0%, rgba(28,53,87,.08), transparent 40rem),
-    radial-gradient(ellipse at 100% 10%, rgba(184,146,74,.12), transparent 32rem),
-    var(--ivory)!important;
-  color:var(--navy); font-family:'Inter',sans-serif; line-height:1.65; letter-spacing:-.005em;
-}
-h1,h2,h3,.font-display{font-family:'Fraunces',serif!important; font-weight:600; letter-spacing:-.025em}
-h1{font-size:1.9rem!important}
-main h2{font-size:1.55rem!important; line-height:1.2}
-
-/* Header */
-header.sticky{
-  background:rgba(247,243,236,.85)!important; backdrop-filter:blur(16px) saturate(140%);
-  border-bottom:1px solid var(--line)!important; box-shadow:none;
-}
-header .w-10.h-10{
-  width:48px;height:48px;border-radius:50%;
-  background:linear-gradient(145deg,var(--navy),var(--navy2))!important;
-  box-shadow:0 0 0 3px var(--ivory),0 0 0 4px var(--gold);
-}
-
-/* Cards */
-main .rounded-2xl{
-  background:var(--card)!important; border:1px solid var(--line)!important;
-  border-radius:26px!important; box-shadow:var(--shadow)!important;
-}
-main .rounded-2xl h2::after{
-  content:""; display:block; width:36px; height:2px; margin-top:8px; background:var(--gold);
-}
-.rounded-xl{border-radius:16px!important}
-.bg-paper\/40,.bg-paper\/50,.bg-paper\/60{background:#f5f0e6!important; border-color:var(--line)!important}
-
-/* Labels */
-.uppercase{letter-spacing:.14em!important; font-size:.68rem!important; color:var(--gold)!important; font-weight:600}
-
-/* Buttons */
-button{transition:all .2s ease!important; font-weight:600}
-button:not(:disabled):hover{transform:translateY(-2px)}
-button.bg-ink,button[class*="bg-ink"]{
-  background:linear-gradient(135deg,var(--navy),var(--navy2))!important;
-  box-shadow:0 12px 24px -10px rgba(17,26,43,.55); letter-spacing:.02em;
-}
-button.bg-ink:hover{filter:brightness(1.15)}
-button.bg-tide{background:var(--navy2)!important}
-button.bg-tide:hover{background:var(--gold)!important;color:#fff}
-.rounded-full.border{font-size:.8rem}
-
-/* Inputs */
-input:not([type=checkbox]),select,textarea{
-  background:#fffdf9!important; border:1px solid rgba(17,26,43,.16)!important;
-  border-radius:14px!important; font-size:.95rem!important;
-}
-textarea{min-height:200px; line-height:1.8!important}
-input:focus,select:focus,textarea:focus{
-  border-color:var(--gold)!important; box-shadow:0 0 0 4px var(--gold-soft)!important; outline:none!important;
-}
-input[type=checkbox]{accent-color:var(--navy2)}
-
-/* Highlights & badges */
-.bg-flag\/50,.bg-flag\/35,.bg-flag\/30,.bg-flag\/25{background:var(--gold-soft)!important}
-.border-b-2.border-flag{border-color:var(--gold)!important}
-.text-tide{color:var(--navy2)!important}
-.bg-tide\/10{background:rgba(28,53,87,.08)!important}
-li.border-l-4{border-left-color:var(--gold)!important}
-
-/* List items */
-ul li,ol li{border-radius:16px!important; transition:all .2s}
-main section:last-child li:hover{border-color:var(--gold)!important; transform:translateX(2px)}
-
-/* Export preview */
-pre,.export-preview{
-  background:linear-gradient(160deg,#0e1626,#16233a)!important; color:#efe7d6!important;
-  border:1px solid rgba(184,146,74,.35)!important; border-radius:18px!important; font-size:.8rem!important;
-}
-
-::selection{background:rgba(184,146,74,.35)}
-:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
-
-@media(max-width:640px){
-  html{font-size:16px} h1{font-size:1.5rem!important}
-  main .rounded-2xl{border-radius:20px!important}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+  </script>
+  <style>
+    [x-cloak] { display: none !important; }
+    html { scroll-behavior: smooth; font-size: 17px; }
+    :root {
+      --navy: #111a2b; --navy2: #1c3557; --gold: #b8924a; --gold-soft: rgba(184,146,74,.16);
+      --ivory: #f7f3ec; --card: #fffdf9; --line: rgba(17,26,43,.10); --muted: #6b7280;
+      --shadow: 0 24px 60px -24px rgba(17,26,43,.18), 0 2px 6px rgba(17,26,43,.04);
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(28,53,87,.08), transparent 40rem),
+        radial-gradient(ellipse at 100% 10%, rgba(184,146,74,.12), transparent 32rem),
+        var(--ivory) !important;
+      color: var(--navy); font-family: 'Inter', sans-serif; line-height: 1.65; letter-spacing: -.005em;
+    }
+    h1, h2, h3, .font-display { font-family: 'Fraunces', serif !important; font-weight: 600; letter-spacing: -.025em; }
+    h1 { font-size: 1.9rem !important; }
+    main h2 { font-size: 1.45rem !important; line-height: 1.2; }
+    header.sticky {
+      background: rgba(247,243,236,.88) !important; backdrop-filter: blur(16px) saturate(140%);
+      border-bottom: 1px solid var(--line) !important; box-shadow: none;
+    }
+    header .brand-mark {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: linear-gradient(145deg, var(--navy), var(--navy2)) !important;
+      box-shadow: 0 0 0 3px var(--ivory), 0 0 0 4px var(--gold);
+    }
+    .panel-card {
+      background: var(--card) !important; border: 1px solid var(--line) !important;
+      border-radius: 26px !important; box-shadow: var(--shadow) !important;
+    }
+    .panel-card h2::after {
+      content: ""; display: block; width: 36px; height: 2px; margin-top: 8px; background: var(--gold);
+    }
+    .rounded-xl { border-radius: 16px !important; }
+    .uppercase { letter-spacing: .14em !important; font-size: .68rem !important; color: var(--gold) !important; font-weight: 600; }
+    button { transition: all .2s ease !important; font-weight: 600; }
+    button:not(:disabled):hover { transform: translateY(-1px); }
+    button.btn-primary {
+      background: linear-gradient(135deg, var(--navy), var(--navy2)) !important; color: #fff !important;
+      box-shadow: 0 12px 24px -10px rgba(17,26,43,.55); letter-spacing: .02em;
+    }
+    input:not([type=checkbox]), select, textarea {
+      background: #fffdf9 !important; border: 1px solid rgba(17,26,43,.16) !important;
+      border-radius: 14px !important; font-size: .95rem !important;
+    }
+    textarea { min-height: 185px; line-height: 1.75 !important; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold) !important; box-shadow: 0 0 0 4px var(--gold-soft) !important; outline: none !important;
+    }
+    input[type=checkbox] { accent-color: var(--navy2); }
+    pre, .export-preview {
+      background: linear-gradient(160deg, #0e1626, #16233a) !important; color: #efe7d6 !important;
+      border: 1px solid rgba(184,146,74,.35) !important; border-radius: 18px !important; font-size: .8rem !important;
+    }
+    ::selection { background: rgba(184,146,74,.35); }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  </style>
 </head>
-
-<body
-  class="min-h-screen bg-paper text-ink font-sans antialiased selection:bg-flag/50"
-  x-data="app()"
-  x-init="init()"
-  x-cloak
->
-
-<!-- =================================
-     BRAND HEADER
-================================= -->
-
-<header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-ink/10">
-
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-
-    <div class="flex items-center gap-3">
-
-      <div class="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center shadow-sm shrink-0">
-
-        <svg
-          class="w-5 h-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <path d="M9 15l2 2 4-4" stroke="#f2b632" stroke-width="2.3"/>
-        </svg>
-
-      </div>
-
-      <div>
-
-        <div class="flex items-center gap-2">
-
-          <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight leading-none">
-            BriefReady
-          </h1>
-
-          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-tide/10 text-tide border border-tide/20">
-            No invented scope
-          </span>
-
-        </div>
-
-        <p class="text-xs sm:text-sm text-ink/70 mt-1">
-          Separates proven client facts from guesses, gaps, and unconfirmed claims.
-          Nothing is saved; it all lives in this tab.
-        </p>
-
-      </div>
-
-    </div>
-
-    <div class="hidden sm:flex items-center gap-2 text-xs text-ink/60 bg-paper px-3 py-1.5 rounded-full border border-ink/10">
-
-      <span class="w-2 h-2 rounded-full bg-tide"></span>
-
-      <span>Tab-local session only</span>
-
-    </div>
-
-  </div>
-
-</header>
-
-<!-- =================================
-     MAIN APPLICATION
-================================= -->
-
-<main class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 px-4 sm:px-6 py-6 max-w-7xl mx-auto">
-
-  <!-- LEFT COLUMN -->
-
-  <section class="lg:sticky lg:top-24 self-start space-y-4">
-
-    <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5 space-y-4">
-
-      <!-- CLIENT PROFILE -->
-
-      <div class="rounded-xl bg-paper/60 border border-ink/10 p-3 space-y-2.5">
-
-        <div class="flex items-center justify-between gap-2">
-
-          <label
-            for="profile-select"
-            class="text-xs font-semibold uppercase tracking-wider text-ink/65"
-          >
-            Project / client profile
-          </label>
-
-          <div class="flex items-center gap-2">
-
-            <button
-              type="button"
-              class="text-xs font-medium text-tide hover:underline"
-              @click="toggleProfileForm()"
-              x-text="showProfileForm ? 'Close' : '+ New / Edit'"
-            ></button>
-
-            <button
-              type="button"
-              x-show="profiles.length > 1"
-              class="text-xs text-ink/60 hover:text-red-700"
-              @click="deleteActiveProfile()"
-            >
-              Delete
-            </button>
-
+<body x-data="briefReadyApp()" x-init="init()" class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="brand-mark flex items-center justify-center text-[#f7f3ec] font-display text-lg">B</div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-display text-ink">BriefReady</h1>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-tide/10 text-tide font-medium">Quote-verified scope</span>
           </div>
+          <p class="text-xs text-ink/70">Separates client facts from assumptions, missing specs, and client questions.</p>
+        </div>
+      </div>
 
+      <!-- Compact 4-step workflow indicator -->
+      <div class="hidden lg:flex items-center gap-1.5 text-xs">
+        <span :class="stepClass(1)">1. Request</span>
+        <span class="text-ink/30">→</span>
+        <span :class="stepClass(2)">2. Audit & Gaps</span>
+        <span class="text-ink/30">→</span>
+        <span :class="stepClass(3)">3. Client Ask</span>
+        <span class="text-ink/30">→</span>
+        <span :class="stepClass(4)">4. Brief & Export</span>
+      </div>
+
+      <span class="text-xs px-3 py-1 rounded-full border border-ink/15 bg-white/70 text-ink/75">Tab-local session</span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+    <!-- Left Column: Profile + Client Request -->
+    <div class="lg:col-span-5 space-y-6">
+      <section class="panel-card p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="uppercase">Project / Client Profile</span>
+          <div class="flex items-center gap-2 text-xs">
+            <button type="button" @click="toggleProfileEditor()" class="text-tide underline underline-offset-2">
+              <span x-text="editingProfile ? 'Cancel' : '+ New / Edit'"></span>
+            </button>
+            <button type="button" @click="deleteCurrentProfile()" x-show="profiles.length > 1" class="text-red-700/80 hover:text-red-800">Delete</button>
+          </div>
         </div>
 
-        <select
-          id="profile-select"
-          x-model="activeProfileId"
-          @change="onProfileChange()"
-          class="w-full rounded-lg border border-ink/20 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-ink"
-        >
-          <template x-for="prof in profiles" :key="prof.id">
-            <option :value="prof.id" x-text="prof.name"></option>
+        <select x-model="selectedProfileName" @change="onProfileChange()" class="w-full px-3.5 py-2.5 text-sm">
+          <template x-for="p in profiles" :key="p.name">
+            <option :value="p.name" x-text="p.name"></option>
           </template>
         </select>
 
-        <p
-          class="text-[11px] text-ink/65 leading-snug"
-          x-text="profileSummary(activeProfile())"
-        ></p>
+        <p class="text-xs text-ink/70 leading-relaxed" x-text="profileSummary(activeProfile())"></p>
 
-        <!-- PROFILE EDITOR -->
-
-        <div
-          x-show="showProfileForm"
-          class="pt-2 border-t border-ink/10 space-y-2"
-        >
-
-          <input
-            type="text"
-            x-model="draftProfile.name"
-            placeholder="Profile name"
-            class="w-full rounded-lg border border-ink/20 bg-white px-2.5 py-1.5 text-xs"
-          >
-
-          <input
-            type="text"
-            x-model="draftProfile.tech_stack"
-            placeholder="Preferred stack / formats"
-            class="w-full rounded-lg border border-ink/20 bg-white px-2.5 py-1.5 text-xs"
-          >
-
-          <input
-            type="text"
-            x-model="draftProfile.standard_timeline"
-            placeholder="Timeline rule"
-            class="w-full rounded-lg border border-ink/20 bg-white px-2.5 py-1.5 text-xs"
-          >
-
-          <input
-            type="text"
-            x-model="draftProfile.rulesText"
-            placeholder="Agency guardrails, comma-separated"
-            class="w-full rounded-lg border border-ink/20 bg-white px-2.5 py-1.5 text-xs"
-          >
-
+        <div x-show="editingProfile" x-cloak class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-2.5 text-xs">
+          <input type="text" x-model="draftProfile.name" placeholder="Profile name (e.g., SaaS Web Sprint)" class="w-full px-3 py-2">
+          <input type="text" x-model="draftProfile.tech_stack" placeholder="Preferred stack (e.g., Next.js, Tailwind, FastAPI)" class="w-full px-3 py-2">
+          <input type="text" x-model="draftProfile.standard_timeline" placeholder="Timeline rule (e.g., Require exact dates & milestones)" class="w-full px-3 py-2">
+          <input type="text" x-model="draftProfile.agency_rules" placeholder="Guardrail rules (e.g., Lock budget & asset handoff)" class="w-full px-3 py-2">
           <div class="flex justify-end gap-2 pt-1">
-
-            <button
-              type="button"
-              class="text-xs px-2.5 py-1 rounded-md border border-ink/15 bg-white hover:bg-paper"
-              @click="showProfileForm=false"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="button"
-              class="text-xs font-semibold px-3 py-1 rounded-md bg-ink text-white hover:bg-tide"
-              @click="saveProfile()"
-            >
-              Save profile
-            </button>
-
+            <button type="button" @click="saveProfile()" class="btn-primary px-3.5 py-1.5 rounded-full text-xs">Save profile</button>
           </div>
-
         </div>
 
-      </div>
+        <div class="pt-1">
+          <div class="uppercase mb-2">Try a sample</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" @click="loadSample('landing')" class="px-3 py-1.5 rounded-full border border-ink/15 bg-white/80 text-xs hover:border-flag">Landing + refresh</button>
+            <button type="button" @click="loadSample('portal')" class="px-3 py-1.5 rounded-full border border-ink/15 bg-white/80 text-xs hover:border-flag">Client portal</button>
+            <button type="button" @click="loadSample('mobile')" class="px-3 py-1.5 rounded-full border border-ink/15 bg-white/80 text-xs hover:border-flag">Mobile MVP</button>
+          </div>
+        </div>
+      </section>
 
-      <!-- SAMPLE PRESETS -->
-
-      <div class="space-y-2">
-
-        <span class="block text-xs font-semibold uppercase tracking-wider text-ink/60">
-          Try a sample
-        </span>
-
-        <div class="flex flex-wrap gap-2">
-
-          <template x-for="(p, idx) in presets" :key="p.name + '-' + idx">
-
-            <button
-              type="button"
-              class="px-3 py-1.5 rounded-full border border-ink/15 bg-paper/70 text-xs sm:text-sm font-medium text-ink hover:bg-tide hover:text-white hover:border-tide transition"
-              @click="onTextInput(p.text); editing=true; error=''"
-              x-text="p.name"
-            ></button>
-
-          </template>
-
+      <section class="panel-card p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-ink">Client message</h2>
+          <button type="button" @click="message = ''; audit = null; lastAuditedSignature = '';" class="text-xs text-ink/60 hover:text-ink underline">Clear</button>
         </div>
 
-      </div>
-
-      <!-- CLIENT MESSAGE -->
-
-      <div class="flex items-center justify-between gap-3 pt-1 border-t border-ink/10">
-        <div>
-          <h2 class="font-display text-lg font-bold">Client message</h2>
-          <p class="text-xs text-ink/60" x-show="!editing && result">Verified quotes are highlighted in amber.</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <button type="button" x-show="raw.trim()" class="text-xs sm:text-sm text-ink/70 hover:text-ink underline underline-offset-2" @click="clearAll()">Clear</button>
-          <button type="button" x-show="result && !editing" class="text-xs sm:text-sm font-medium text-tide hover:underline underline-offset-2" @click="editing=true">Edit request</button>
-        </div>
-      </div>
-
-      <div x-show="editing" class="relative">
         <textarea
-          :value="raw"
-          @input="onTextInput($event.target.value)"
-          rows="10"
-          maxlength="8000"
-          placeholder="Paste the client's email, chat log, or voice-note transcript here..."
-          class="w-full rounded-xl border border-ink/20 bg-paper/40 focus:bg-white p-3.5 text-sm leading-relaxed transition"
+          x-model="message"
+          @input="onMessageInput()"
+          maxlength="12000"
+          placeholder="Paste client email, chat notes, or call summary here..."
+          class="w-full p-3.5 text-ink"
         ></textarea>
-        <div class="mt-1.5 flex items-center justify-between text-xs text-ink/50">
-          <span>Max 8,000 characters</span>
-          <span x-text="`${raw.length} / 8000`"></span>
+
+        <div class="flex items-center justify-between text-xs text-ink/60">
+          <span>Quote verification active</span>
+          <span x-text="`${message.length} / 12,000`"></span>
         </div>
-      </div>
 
-      <div x-show="!editing" class="rounded-xl bg-paper/50 border border-ink/15 p-3.5 text-sm leading-relaxed whitespace-pre-wrap">
-        <template x-for="(s,i) in segments" :key="i">
-          <span :class="s.hl ? 'bg-flag/50 border-b-2 border-flag rounded-sm px-0.5 font-medium' : ''" x-text="s.t"></span>
-        </template>
-      </div>
+        <div x-show="isStale()" x-cloak class="p-3 rounded-xl bg-flag/15 border border-flag/40 flex items-center justify-between gap-3 text-xs">
+          <span class="text-ink font-medium">Input changed since last audit — results may be outdated.</span>
+          <button type="button" @click="runAudit()" class="px-3 py-1.5 rounded-full bg-tide text-white shrink-0">Re-audit now</button>
+        </div>
 
-      <!-- AUTO-REFRESH TOGGLE -->
+        <label class="flex items-center gap-2 text-xs text-ink/75 cursor-pointer select-none">
+          <input type="checkbox" x-model="autoRefresh" @change="if (autoRefresh && isStale()) runAudit()">
+          <span>Auto-refresh audit when message or profile changes</span>
+        </label>
 
-      <label class="flex items-center gap-2 text-xs text-ink/70 cursor-pointer select-none">
-        <input type="checkbox" x-model="autoRefresh" @change="if(autoRefresh && isStale()) run()" class="w-3.5 h-3.5 rounded border-ink/30 text-tide focus:ring-tide">
-        <span>Auto-refresh audit when message changes</span>
-      </label>
+        <p x-show="errorMsg" x-cloak class="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3" x-text="errorMsg"></p>
 
-      <!-- STALE-EDIT BANNER -->
-
-      <div x-show="isStale()" class="rounded-lg bg-flag/20 border border-flag/50 px-3 py-2.5 text-xs sm:text-sm text-ink flex flex-wrap items-center justify-between gap-2">
-        <span>The request or profile changed since the last audit.</span>
         <button
           type="button"
-          class="text-xs font-semibold px-3 py-1 rounded-md bg-ink text-white hover:bg-tide transition"
-          :disabled="loading || !raw.trim()"
-          @click="run()"
+          @click="runAudit()"
+          :disabled="loading || !message.trim()"
+          class="btn-primary w-full py-3 px-5 rounded-full text-sm disabled:opacity-45"
         >
-          Re-audit now
+          <span x-show="!loading" x-text="audit && isStale() ? 'Re-audit this request' : 'Audit this request'"></span>
+          <span x-show="loading" x-cloak>Auditing request & verifying quotes...</span>
         </button>
-      </div>
-
-      <!-- AUDIT CTA -->
-
-      <button
-        type="button"
-        class="w-full rounded-xl bg-ink hover:bg-tide text-white py-3 px-4 font-semibold text-sm shadow-sm transition disabled:opacity-45 disabled:hover:bg-ink flex items-center justify-center gap-2"
-        :disabled="loading || !raw.trim()"
-        @click="run()"
-      >
-        <svg x-show="loading" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="9" class="opacity-25"/>
-          <path d="M21 12a9 9 0 0 0-9-9" class="opacity-90"/>
-        </svg>
-        <span x-text="loading ? 'Checking the request…' : (isStale() ? 'Re-audit this request' : 'Audit this request')"></span>
-      </button>
-
-      <p x-show="error" class="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs sm:text-sm text-red-800" x-text="error" role="alert"></p>
-
+      </section>
     </div>
 
-  </section>
-
-  <!-- RIGHT COLUMN -->
-
-  <section class="space-y-6 min-w-0">
-
-    <!-- Empty State -->
-
-    <div x-show="!result" class="rounded-2xl bg-white/80 border border-ink/10 shadow-sm p-6 sm:p-8 space-y-5">
-      <div class="space-y-1.5">
-        <span class="text-xs font-semibold uppercase tracking-wider text-tide">Why not just ask a chatbot?</span>
-        <h2 class="font-display text-xl font-bold text-ink">Chatbots sound complete; BriefReady shows what is actually proven.</h2>
-        <p class="text-sm text-ink/75 leading-relaxed">
-          A general chat model often smooths over missing specs or treats wishful claims as agreed scope. BriefReady checks quotes against the message, flags vague or missing items, and locks unconfirmed details to <span class="font-medium text-ink">To be confirmed</span>.
-        </p>
-      </div>
-
-      <div class="grid sm:grid-cols-2 gap-3 text-sm">
-        <div class="rounded-xl bg-paper/60 border border-ink/10 p-3.5 space-y-1">
-          <p class="font-semibold text-ink">Verbatim quote proof</p>
-          <p class="text-xs text-ink/70 leading-relaxed">Confirmed items link back to exact words in the client's message instead of quiet assumptions.</p>
-        </div>
-        <div class="rounded-xl bg-paper/60 border border-ink/10 p-3.5 space-y-1">
-          <p class="font-semibold text-ink">Locked guardrails</p>
-          <p class="text-xs text-ink/70 leading-relaxed">Gaps and unverified claims stay locked until you clarify them with the client.</p>
-        </div>
-      </div>
-    </div>
-
-    <template x-if="result">
-      <div class="space-y-6">
-
-        <!-- Short Summary Card -->
-
-        <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-display text-xl font-bold">Short summary</h2>
-            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-paper text-ink/75 border border-ink/10"
-              x-text="`${result.guardrail.verified_quotes} verified · ${result.guardrail.locked_items} locked`"></span>
-          </div>
-          <p class="max-w-prose text-sm sm:text-base leading-relaxed text-ink/90" x-text="result.summary"></p>
-          <p class="text-xs text-ink/60 pt-2 border-t border-ink/10"
-            x-text="`${result.guardrail.verified_quotes} quotes verified in the text · ${result.guardrail.locked_items} items locked · ${result.guardrail.downgraded.length} downgraded`"></p>
-        </div>
-
-        <!-- Structured Scope Export & Client Clarification Sharing -->
-
-        <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-display text-xl font-bold">Export & share</h2>
-              <p class="text-xs text-ink/65">Hand off confirmed specs separately from open items.</p>
+    <!-- Right Column: Structured Audit & Client Handoff -->
+    <div class="lg:col-span-7 space-y-6">
+      <template x-if="!audit">
+        <section class="panel-card p-6 sm:p-8 space-y-4">
+          <span class="uppercase">What you get after an audit</span>
+          <h2 class="font-display text-ink">Turn messy client notes into a clear handoff</h2>
+          <p class="text-sm text-ink/75">
+            Run an audit on the left to generate quote-backed scope items, categorized missing specs, assumption risk flags, a ready-to-send client clarification draft, and structured exports.
+          </p>
+          <div class="grid sm:grid-cols-2 gap-3 pt-2 text-xs">
+            <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10">
+              <div class="font-semibold text-ink mb-1">Scope Boundary Matrix</div>
+              <p class="text-ink/70">Separates In Scope, Out of Scope, and Needs Sign-Off so expectations stay crisp.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-tide text-white hover:bg-ink transition"
-                @click="copy(exportPayload(), 'export')"
-                x-text="copied==='export' ? 'Copied' : 'Copy format'"
-              ></button>
-              <button
-                type="button"
-                class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-ink/15 hover:bg-paper transition"
-                @click="downloadExport()"
-              >
-                Download
-              </button>
+            <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10">
+              <div class="font-semibold text-ink mb-1">Missing Specs & Risk Flags</div>
+              <p class="text-ink/70">Groups gaps by assets, stack, timeline, and access—flagging any unquoted assumption.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10">
+              <div class="font-semibold text-ink mb-1">Client Clarification Draft</div>
+              <p class="text-ink/70">Creates a polite reply split into must-answer blockers vs. later confirmations.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10">
+              <div class="font-semibold text-ink mb-1">Multi-Format Exports</div>
+              <p class="text-ink/70">Copy or download Structured Scope, Markdown, JSON, or Clarification Checklist.</p>
             </div>
           </div>
+        </section>
+      </template>
 
-          <div class="flex flex-wrap gap-1.5">
-            <template x-for="fmt in exportFormats" :key="fmt.id">
-              <button
-                type="button"
-                class="text-xs font-medium px-3 py-1 rounded-full border transition"
-                :class="exportFormat === fmt.id ? 'bg-ink text-white border-ink' : 'bg-paper/70 text-ink/75 border-ink/15 hover:bg-paper'"
-                @click="exportFormat = fmt.id"
-                x-text="fmt.label"
-              ></button>
-            </template>
+      <template x-if="audit">
+        <div class="space-y-6">
+          <!-- Summary & Metrics -->
+          <section class="panel-card p-5 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-ink">Executive summary</h2>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-900/10 text-emerald-950 font-medium" x-text="`${audit.verified_quote_count} quote-verified`"></span>
+                <span class="px-2.5 py-1 rounded-full bg-flag/20 text-ink font-medium" x-text="`${audit.locked_count} locked`"></span>
+                <span x-show="audit.review_gate_count > 0" class="px-2.5 py-1 rounded-full bg-amber-900/15 text-amber-950 font-medium" x-text="`${audit.review_gate_count} need review`"></span>
+              </div>
+            </div>
+            <p class="text-sm text-ink/85" x-text="audit.short_summary"></p>
+          </section>
+
+          <!-- View Switcher Tabs -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" @click="activeTab = 'overview'" :class="tabClass('overview')" class="px-4 py-2 rounded-full text-xs border">Brief & Matrix</button>
+            <button type="button" @click="activeTab = 'gaps'" :class="tabClass('gaps')" class="px-4 py-2 rounded-full text-xs border">Gaps & Risks</button>
+            <button type="button" @click="activeTab = 'client_ask'" :class="tabClass('client_ask')" class="px-4 py-2 rounded-full text-xs border">Client Clarification Draft</button>
+            <button type="button" @click="activeTab = 'export'" :class="tabClass('export')" class="px-4 py-2 rounded-full text-xs border">Export & Share</button>
           </div>
 
-          <pre class="export-preview rounded-xl p-3.5 text-xs leading-relaxed overflow-x-auto max-h-64 whitespace-pre-wrap font-mono" x-text="exportPayload()"></pre>
-        </div>
-
-        <!-- Unclear and Missing -->
-
-        <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-xl font-bold">Unclear and missing</h2>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-flag/30 text-ink" x-text="gaps.length"></span>
-          </div>
-          <p x-show="!gaps.length" class="text-sm text-ink/70">Nothing flagged. Every instruction is backed by a quote.</p>
-          <ul class="space-y-2.5">
-            <template x-for="(a, idx) in gaps" :key="(a.topic || 'gap') + '-' + idx">
-              <li class="rounded-xl bg-paper/50 border border-ink/10 border-l-4 border-l-flag p-3.5 space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-semibold text-sm text-ink" x-text="a.topic"></span>
-                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-flag/35 text-ink"
-                    x-text="a.status==='missing' ? 'Not mentioned' : (a.verdict ? a.verdict.charAt(0).toUpperCase() + a.verdict.slice(1) : 'Unclear')"></span>
+          <!-- Tab 1: Brief & Scope Matrix -->
+          <div x-show="activeTab === 'overview'" class="space-y-6">
+            <section class="panel-card p-5 sm:p-6 space-y-4">
+              <h2 class="font-display text-ink">Scope boundary matrix</h2>
+              <div class="grid md:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-2">
+                  <div class="uppercase">In Scope</div>
+                  <template x-if="!audit.scope_matrix.in_scope.length"><p class="text-ink/60">No items explicitly in scope yet.</p></template>
+                  <ul class="space-y-1.5 list-disc pl-4 text-ink/85">
+                    <template x-for="x in audit.scope_matrix.in_scope" :key="x"><li x-text="x"></li></template>
+                  </ul>
                 </div>
-                <p class="text-sm text-ink/80 leading-relaxed" x-text="a.reason"></p>
-                <p x-show="a.quote" class="text-xs pt-1">
-                  <span class="text-ink/60 mr-1">Quote:</span>
-                  <span class="bg-flag/50 rounded px-1 py-0.5 font-medium" x-text="a.quote"></span>
-                </p>
-              </li>
-            </template>
-          </ul>
-        </div>
-
-        <!-- Questions for the Client -->
-
-        <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-display text-xl font-bold">Questions for the client</h2>
-            <div class="flex items-center gap-2" x-show="result.questions.length">
-              <button
-                type="button"
-                class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-tide text-white hover:bg-ink transition"
-                @click="copy(clarificationChecklistText(),'followup')"
-                x-text="copied==='followup' ? 'Copied checklist' : 'Copy clarification checklist'"
-              ></button>
-              <button
-                type="button"
-                class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-ink/15 hover:bg-paper transition"
-                @click="copy(result.questions.map(q=>`${q.rank}. ${q.question}`).join('\n'),'qs')"
-                x-text="copied==='qs' ? 'Copied' : 'Copy all'"
-              ></button>
-            </div>
-          </div>
-          <p x-show="!result.questions.length" class="text-sm text-ink/70">No follow-up questions needed.</p>
-          <ol class="space-y-2">
-            <template x-for="(q, idx) in result.questions" :key="(q.rank ?? idx) + '-' + idx">
-              <li class="flex items-start gap-3 rounded-xl bg-paper/50 border border-ink/10 p-3">
-                <span class="w-6 h-6 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" x-text="q.rank"></span>
-                <div class="flex-1 min-w-0">
-                  <p class="text-sm text-ink leading-snug" x-text="q.question"></p>
-                  <p x-show="q.topic" class="text-[11px] text-ink/55 mt-0.5" x-text="q.topic"></p>
+                <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-2">
+                  <div class="uppercase">Needs Sign-Off</div>
+                  <template x-if="!audit.scope_matrix.needs_sign_off.length"><p class="text-ink/60">Nothing pending sign-off.</p></template>
+                  <ul class="space-y-1.5 list-disc pl-4 text-ink/85">
+                    <template x-for="x in audit.scope_matrix.needs_sign_off" :key="x"><li x-text="x"></li></template>
+                  </ul>
                 </div>
-                <button
-                  type="button"
-                  class="text-xs font-medium px-2.5 py-1 rounded-md border border-ink/15 bg-white hover:bg-paper shrink-0 transition"
-                  @click="copy(q.question,'q'+idx)"
-                  x-text="copied==='q'+idx ? 'Copied' : 'Copy'"
-                ></button>
-              </li>
-            </template>
-          </ol>
-        </div>
-
-        <!-- Suggestions -->
-
-        <div x-show="result.suggestions.length" class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
-          <div>
-            <h2 class="font-display text-xl font-bold">Suggestions for this request</h2>
-            <p class="text-xs sm:text-sm text-ink/70 mt-0.5">Optional ideas grounded in a quote—never treated as scope unless confirmed.</p>
-          </div>
-          <ul class="space-y-2.5">
-            <template x-for="(s, idx) in result.suggestions" :key="(s.id || 'sug') + '-' + idx">
-              <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-paper/50 border border-ink/10 p-3.5">
-                <div class="space-y-1 flex-1 min-w-0">
-                  <p class="text-sm font-medium text-ink" x-text="s.text"></p>
-                  <p x-show="s.quote" class="text-xs text-ink/65">
-                    Based on: <span class="bg-flag/50 rounded px-1 py-0.5" x-text="s.quote"></span>
-                  </p>
+                <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-2">
+                  <div class="uppercase">Out of Scope / Guarded</div>
+                  <template x-if="!audit.scope_matrix.out_of_scope.length"><p class="text-ink/60">No out-of-scope items listed.</p></template>
+                  <ul class="space-y-1.5 list-disc pl-4 text-ink/85">
+                    <template x-for="x in audit.scope_matrix.out_of_scope" :key="x"><li x-text="x"></li></template>
+                  </ul>
                 </div>
-                <button
-                  type="button"
-                  class="text-xs font-semibold rounded-lg border border-tide/30 bg-tide/10 text-tide hover:bg-tide hover:text-white px-3 py-1.5 disabled:opacity-45 disabled:hover:bg-tide/10 disabled:hover:text-tide shrink-0 transition"
-                  :disabled="added.includes(s.id)"
-                  @click="add(s)"
-                  x-text="added.includes(s.id) ? 'Added' : 'Add to ' + (s.category==='deliverable' ? 'checklist' : 'brief')"
-                ></button>
-              </li>
-            </template>
-          </ul>
-        </div>
+              </div>
+            </section>
 
-        <!-- Brief & Deliverables Checklist -->
-
-        <template x-for="sec in [{k:'brief',t:'Brief'},{k:'checklist',t:'Deliverables checklist'}]" :key="sec.k">
-          <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display text-xl font-bold" x-text="sec.t"></h2>
-              <button
-                type="button"
-                class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-ink/15 hover:bg-paper transition"
-                @click="copy(toText(sec.k),sec.k)"
-                x-text="copied===sec.k ? 'Copied' : 'Copy'"
-              ></button>
-            </div>
-            <p x-show="!result[sec.k].length" class="text-sm text-ink/70">No items yet.</p>
-            <ul class="space-y-2.5">
-              <template x-for="(it, idx) in result[sec.k]" :key="sec.k + '-' + (it.id || idx) + '-' + idx">
-                <li class="rounded-xl bg-paper/40 border border-ink/10 p-3.5 space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <input
-                        x-show="sec.k==='checklist'"
-                        type="checkbox"
-                        :id="'chk-'+sec.k+'-'+idx"
-                        :checked="Boolean(it.done)"
-                        @change="it.done = $event.target.checked"
-                        class="w-4 h-4 rounded border-ink/30 text-tide focus:ring-tide"
-                      >
-                      <label class="text-sm font-semibold text-ink truncate" :for="'f-'+sec.k+'-'+idx" x-text="it.label"></label>
-                    </div>
-                    <span
-                      class="text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0"
-                      :class="it.locked ? 'bg-flag/35 text-ink' : 'bg-tide/10 text-tide'"
-                      x-text="it.locked ? 'Locked' : 'Verified'"
-                    ></span>
-                  </div>
-
-                  <input
-                    :id="'f-'+sec.k+'-'+idx"
-                    x-model="it.value"
-                    :disabled="it.locked"
-                    @input="enforceUnconfirmed(it)"
-                    :class="it.locked || (it.value || '').trim().toLowerCase() === 'to be confirmed' ? 'bg-flag/25 italic border-flag/50 cursor-not-allowed' : 'bg-white border-ink/15'"
-                    class="w-full rounded-lg px-3 py-2 text-sm border transition"
-                  >
-
-                  <p x-show="it.source_quote" class="text-xs text-ink/60">
-                    Source:
-                    <span class="bg-flag/50 rounded px-1 py-0.5" x-text="it.source_quote"></span>
-                  </p>
-                </li>
+            <section class="panel-card p-5 sm:p-6 space-y-3">
+              <h2 class="font-display text-ink">Confirmed brief & deliverables</h2>
+              <template x-if="!audit.confirmed_brief.length && !audit.deliverables_checklist.length">
+                <p class="text-sm text-ink/65">No confirmed items backed by exact quotes yet.</p>
               </template>
-            </ul>
+              <div class="space-y-2.5">
+                <template x-for="item in [...audit.confirmed_brief, ...audit.deliverables_checklist]" :key="item.label + item.quote">
+                  <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold text-sm text-ink" x-text="item.label"></span>
+                      <span class="text-[11px] px-2 py-0.5 rounded-full" :class="item.verified ? 'bg-emerald-900/10 text-emerald-950' : 'bg-amber-900/15 text-amber-950'" x-text="item.verified ? 'Verified quote' : 'Review needed'"></span>
+                    </div>
+                    <p class="text-xs text-ink/80" x-text="item.detail"></p>
+                    <p x-show="item.quote" class="text-xs italic text-ink/65" x-text="`“${item.quote}”`"></p>
+                  </div>
+                </template>
+              </div>
+            </section>
+
+            <section class="panel-card p-5 sm:p-6 space-y-3">
+              <h2 class="font-display text-ink">Locked items (to be confirmed)</h2>
+              <template x-if="!audit.unclear_or_missing.length">
+                <p class="text-sm text-ink/65">No locked items.</p>
+              </template>
+              <div class="space-y-2.5">
+                <template x-for="f in audit.unclear_or_missing" :key="f.item">
+                  <div class="p-3.5 rounded-xl bg-[#f5f0e6] border-l-4 border-flag space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold text-sm text-ink" x-text="f.item"></span>
+                      <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-flag/25 text-ink font-medium">Locked</span>
+                    </div>
+                    <p class="text-xs text-ink/80" x-text="f.reason"></p>
+                    <p x-show="f.quote" class="text-xs italic text-ink/60" x-text="`“${f.quote}”`"></p>
+                  </div>
+                </template>
+              </div>
+            </section>
           </div>
-        </template>
 
-      </div>
-    </template>
+          <!-- Tab 2: Missing Specs, Assumption Risks & Dependency Triggers -->
+          <div x-show="activeTab === 'gaps'" x-cloak class="space-y-6">
+            <section class="panel-card p-5 sm:p-6 space-y-3">
+              <h2 class="font-display text-ink">Categorized missing specs</h2>
+              <template x-if="!audit.missing_specs.length"><p class="text-xs text-ink/65">No categorized missing specs flagged.</p></template>
+              <div class="space-y-2.5">
+                <template x-for="ms in audit.missing_specs" :key="ms.gap">
+                  <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold text-sm text-ink" x-text="ms.gap"></span>
+                      <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-tide/10 text-tide font-medium" x-text="ms.category"></span>
+                    </div>
+                    <p class="text-xs text-ink/80"><strong class="text-ink">Ask client:</strong> <span x-text="ms.blocking_question"></span></p>
+                  </div>
+                </template>
+              </div>
+            </section>
 
-  </section>
+            <section class="panel-card p-5 sm:p-6 space-y-3">
+              <h2 class="font-display text-ink">Assumption & risk register</h2>
+              <template x-if="!audit.assumption_risks.length"><p class="text-xs text-ink/65">No high-risk assumptions detected.</p></template>
+              <div class="space-y-2.5">
+                <template x-for="ar in audit.assumption_risks" :key="ar.assumption">
+                  <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold text-sm text-ink" x-text="ar.assumption"></span>
+                      <span class="text-[11px] px-2 py-0.5 rounded-full" :class="ar.has_verbatim_quote ? 'bg-tide/10 text-tide' : 'bg-amber-900/15 text-amber-950'" x-text="ar.has_verbatim_quote ? 'Quoted' : 'Unquoted risk'"></span>
+                    </div>
+                    <p class="text-xs text-ink/80" x-text="ar.risk_if_assumed"></p>
+                  </div>
+                </template>
+              </div>
+            </section>
 
-</main>
+            <section class="panel-card p-5 sm:p-6 space-y-3">
+              <h2 class="font-display text-ink">Dependencies & change-request triggers</h2>
+              <template x-if="!audit.dependency_triggers.length"><p class="text-xs text-ink/65">No dependency triggers identified.</p></template>
+              <div class="space-y-2.5">
+                <template x-for="dt in audit.dependency_triggers" :key="dt.trigger">
+                  <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-1 text-xs">
+                    <div class="font-semibold text-sm text-ink" x-text="dt.trigger"></div>
+                    <p class="text-ink/80"><strong>Depends on:</strong> <span x-text="dt.depends_on"></span></p>
+                    <p class="text-ink/75"><strong>Scope/cost impact:</strong> <span x-text="dt.scope_impact"></span></p>
+                  </div>
+                </template>
+              </div>
+            </section>
+          </div>
 
-<!-- =================================
-     APPLICATION DATA
-================================= -->
+          <!-- Tab 3: Client Clarification Draft -->
+          <div x-show="activeTab === 'client_ask'" x-cloak class="space-y-6">
+            <section class="panel-card p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-display text-ink">Ready-to-send client message</h2>
+                <button type="button" @click="copyText(audit.clarification_draft.ready_message)" class="btn-primary px-3.5 py-1.5 rounded-full text-xs">
+                  <span x-text="copied ? 'Copied!' : 'Copy client reply'"></span>
+                </button>
+              </div>
+              <pre class="export-preview p-4 whitespace-pre-wrap leading-relaxed" x-text="audit.clarification_draft.ready_message"></pre>
 
-<script id="presets-data" type="application/json">
-  {{ presets|tojson }}
-</script>
+              <div class="grid sm:grid-cols-2 gap-3 text-xs pt-1">
+                <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-1.5">
+                  <div class="uppercase">Priority (Before Kickoff)</div>
+                  <template x-if="!audit.clarification_draft.must_answer_first.length"><p class="text-ink/60">None listed.</p></template>
+                  <ul class="list-disc pl-4 space-y-1 text-ink/85">
+                    <template x-for="q in audit.clarification_draft.must_answer_first" :key="q"><li x-text="q"></li></template>
+                  </ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[#f5f0e6] border border-ink/10 space-y-1.5">
+                  <div class="uppercase">Confirm Later</div>
+                  <template x-if="!audit.clarification_draft.confirm_later.length"><p class="text-ink/60">None listed.</p></template>
+                  <ul class="list-disc pl-4 space-y-1 text-ink/85">
+                    <template x-for="q in audit.clarification_draft.confirm_later" :key="q"><li x-text="q"></li></template>
+                  </ul>
+                </div>
+              </div>
+            </section>
+          </div>
 
-<!-- =================================
-     JAVASCRIPT APPLICATION LOGIC
-================================= -->
+          <!-- Tab 4: Export & Share -->
+          <div x-show="activeTab === 'export'" x-cloak>
+            <section class="panel-card p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-display text-ink">Export & share</h2>
+                  <p class="text-xs text-ink/65">Hand off confirmed scope separately from locked items.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" @click="copyText(exportPayload())" class="btn-primary px-3.5 py-1.5 rounded-full text-xs">
+                    <span x-text="copied ? 'Copied!' : 'Copy format'"></span>
+                  </button>
+                  <button type="button" @click="downloadExport()" class="px-3.5 py-1.5 rounded-full border border-ink/20 bg-white text-xs text-ink">Download</button>
+                </div>
+              </div>
 
-<script>
-const DEFAULT_PROFILES = [
-  {
-    id: 'default-general',
-    name: 'General Freelance Baseline',
-    tech_stack: 'Client-specified only',
-    standard_timeline: 'Require explicit dates; flag ASAP / soon as unconfirmed',
-    agency_rules: [
-      'Deliverables & file formats',
-      'Budget / scope sign-off'
-    ]
-  },
-  {
-    id: 'brand-identity',
-    name: 'Brand & Visual Identity',
-    tech_stack: 'Figma, vector SVG/EPS, print-ready PDF',
-    standard_timeline: 'Flag vague launch windows until date is confirmed',
-    agency_rules: [
-      'Brand positioning / audience',
-      'Usage rights & deliverables'
-    ]
-  },
-  {
-    id: 'web-product',
-    name: 'Web & Product Engineering',
-    tech_stack: 'Modern web stack / responsive UI',
-    standard_timeline: 'Milestone dates required before build start',
-    agency_rules: [
-      'Target devices / browsers',
-      'Integrations & content readiness'
-    ]
-  }
-];
+              <div class="flex flex-wrap gap-2">
+                <template x-for="fmt in ['structured', 'markdown', 'json', 'checklist']" :key="fmt">
+                  <button type="button" @click="exportFormat = fmt" :class="exportFormat === fmt ? 'btn-primary' : 'bg-white border border-ink/15 text-ink'" class="px-3.5 py-1.5 rounded-full text-xs" x-text="formatLabel(fmt)"></button>
+                </template>
+              </div>
 
-function loadPresets() {
-  const el = document.getElementById('presets-data');
-  if (!el) return [];
-  try {
-    const parsed = JSON.parse(el.textContent || '[]');
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+              <pre class="export-preview p-4 overflow-x-auto max-h-80 whitespace-pre-wrap font-mono" x-text="exportPayload()"></pre>
+            </section>
+          </div>
+        </div>
+      </template>
+    </div>
+  </main>
 
-function app() {
-  return {
-    presets: loadPresets(),
-    profiles: JSON.parse(JSON.stringify(DEFAULT_PROFILES)),
-    activeProfileId: 'default-general',
-    showProfileForm: false,
-    draftProfile: {
-      name: '',
-      tech_stack: '',
-      standard_timeline: '',
-      rulesText: ''
-    },
-    raw: '',
-    auditedText: '',
-    auditedProfileKey: '',
-    editing: true,
-    loading: false,
-    autoRefresh: false,
-    error: '',
-    result: null,
-    copied: '',
-    added: [],
-    exportFormat: 'summary',
-    exportFormats: [
-      { id: 'summary', label: 'Structured Scope', ext: 'txt' },
-      { id: 'markdown', label: 'Markdown (.md)', ext: 'md' },
-      { id: 'json', label: 'JSON (.json)', ext: 'json' },
-      { id: 'clarification', label: 'Clarification Checklist', ext: 'txt' }
-    ],
+  <script>
+    const STORAGE_KEY = 'briefready_profiles_v1';
+    const DEFAULT_PROFILES = [
+      {
+        name: 'General Freelance Baseline',
+        tech_stack: 'Client-specified only',
+        standard_timeline: 'Require explicit dates; flag ASAP / soon as unconfirmed',
+        agency_rules: 'Deliverables & file formats, budget/scope sign-off, and no invented scope'
+      },
+      {
+        name: 'Web & Brand Sprint',
+        tech_stack: 'Responsive web + design tokens / component kit',
+        standard_timeline: 'Milestone dates required before build start',
+        agency_rules: 'Brand assets, copy, and staging approval required before launch'
+      }
+    ];
 
-    init() {
-      try {
-        const saved = sessionStorage.getItem('briefready_profiles');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length) {
-            this.profiles = parsed;
-            this.activeProfileId = parsed[0].id;
+    const SAMPLES = {
+      landing: "Hi! Need a quick landing page + brand refresh for my side project. Something sleek and modern like Stripe/Linear, you know the style. Launch is soon so ASAP please. Budget is flexible, and we have some rough notes in our doc.",
+      portal: "We want a clean customer portal where users log in, upload invoices, and check status. Needs to feel fast and trustworthy. Can we kick off next week? We haven't picked a backend or hosting yet.",
+      mobile: "Looking for an iOS and Android app for field technicians with offline sync. Keep it super clean and modern. Hoping to launch before Q3 if possible, and our team can share specs on a call."
+    };
+
+    function briefReadyApp() {
+      return {
+        profiles: [],
+        selectedProfileName: 'General Freelance Baseline',
+        editingProfile: false,
+        draftProfile: { name: '', tech_stack: '', standard_timeline: '', agency_rules: '' },
+        message: '',
+        autoRefresh: false,
+        loading: false,
+        errorMsg: '',
+        audit: null,
+        lastAuditedSignature: '',
+        activeTab: 'overview',
+        exportFormat: 'structured',
+        copied: false,
+
+        init() {
+          try {
+            const raw = sessionStorage.getItem(STORAGE_KEY);
+            this.profiles = raw ? JSON.parse(raw) : [...DEFAULT_PROFILES];
+          } catch {
+            this.profiles = [...DEFAULT_PROFILES];
           }
+          if (!this.profiles.length) this.profiles = [...DEFAULT_PROFILES];
+          this.selectedProfileName = this.profiles[0].name;
+        },
+
+        persistProfiles() {
+          try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(this.profiles)); } catch {}
+        },
+
+        activeProfile() {
+          return this.profiles.find(p => p.name === this.selectedProfileName) || this.profiles[0];
+        },
+
+        profileSummary(p) {
+          if (!p) return '';
+          return `Stack: ${p.tech_stack || '—'} · Timeline: ${p.standard_timeline || '—'} · Rules: ${p.agency_rules || '—'}`;
+        },
+
+        toggleProfileEditor() {
+          this.editingProfile = !this.editingProfile;
+          if (this.editingProfile) {
+            const cur = this.activeProfile();
+            this.draftProfile = { ...cur };
+          }
+        },
+
+        saveProfile() {
+          const name = (this.draftProfile.name || '').trim();
+          if (!name) return;
+          const idx = this.profiles.findIndex(p => p.name === this.selectedProfileName);
+          const clean = {
+            name,
+            tech_stack: (this.draftProfile.tech_stack || '').trim(),
+            standard_timeline: (this.draftProfile.standard_timeline || '').trim(),
+            agency_rules: (this.draftProfile.agency_rules || '').trim()
+          };
+          if (idx >= 0) this.profiles[idx] = clean;
+          else this.profiles.push(clean);
+          this.selectedProfileName = name;
+          this.editingProfile = false;
+          this.persistProfiles();
+          if (this.autoRefresh && this.audit && this.message.trim()) this.runAudit();
+        },
+
+        deleteCurrentProfile() {
+          if (this.profiles.length <= 1) return;
+          this.profiles = this.profiles.filter(p => p.name !== this.selectedProfileName);
+          this.selectedProfileName = this.profiles[0].name;
+          this.persistProfiles();
+          if (this.autoRefresh && this.audit && this.message.trim()) this.runAudit();
+        },
+
+        onProfileChange() {
+          if (this.autoRefresh && this.audit && this.message.trim()) this.runAudit();
+        },
+
+        onMessageInput() {
+          if (this.autoRefresh && this.audit && this.message.trim()) {
+            clearTimeout(this._deb);
+            this._deb = setTimeout(() => this.runAudit(), 500);
+          }
+        },
+
+        loadSample(key) {
+          this.message = SAMPLES[key] || '';
+          this.errorMsg = '';
+          if (this.autoRefresh && this.audit) this.runAudit();
+        },
+
+        currentSignature() {
+          return JSON.stringify({ msg: this.message.trim(), prof: this.activeProfile() });
+        },
+
+        isStale() {
+          return Boolean(this.audit) && this.currentSignature() !== this.lastAuditedSignature;
+        },
+
+        stepClass(n) {
+          const current = !this.audit ? 1 : (this.activeTab === 'client_ask' ? 3 : (this.activeTab === 'export' ? 4 : 2));
+          return n <= current
+            ? 'px-2.5 py-1 rounded-full bg-ink text-[#f7f3ec] font-medium'
+            : 'px-2.5 py-1 rounded-full bg-white/60 text-ink/55 border border-ink/10';
+        },
+
+        tabClass(tab) {
+          return this.activeTab === tab
+            ? 'btn-primary border-transparent'
+            : 'bg-white/75 text-ink border-ink/15 hover:border-flag';
+        },
+
+        formatLabel(fmt) {
+          return {
+            structured: 'Structured Scope',
+            markdown: 'Markdown (.md)',
+            json: 'JSON (.json)',
+            checklist: 'Clarification Checklist'
+          }[fmt] || fmt;
+        },
+
+        async runAudit() {
+          if (!this.message.trim()) return;
+          this.loading = true;
+          this.errorMsg = '';
+          try {
+            const res = await fetch('/api/audit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ message: this.message, profile: this.activeProfile() })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Audit failed');
+            this.audit = data;
+            this.lastAuditedSignature = this.currentSignature();
+          } catch (err) {
+            this.errorMsg = err.message || 'Unable to run audit.';
+          } finally {
+            this.loading = false;
+          }
+        },
+
+        exportPayload() {
+          if (!this.audit) return '';
+          if (this.exportFormat === 'json') {
+            return JSON.stringify({ profile: this.activeProfile(), audit: this.audit }, null, 2);
+          }
+          if (this.exportFormat === 'checklist') {
+            const lines = ['CLIENT CLARIFICATION CHECKLIST', ''];
+            lines.push('PRIORITY (BEFORE KICKOFF):');
+            (this.audit.clarification_draft?.must_answer_first || []).forEach((q, i) => lines.push(`  [ ] ${i + 1}. ${q}`));
+            lines.push('', 'CONFIRM LATER:');
+            (this.audit.clarification_draft?.confirm_later || []).forEach((q, i) => lines.push(`  [ ] ${i + 1}. ${q}`));
+            lines.push('', 'LOCKED ITEMS (TO BE CONFIRMED):');
+            (this.audit.unclear_or_missing || []).forEach(f => lines.push(`  [Locked] ${f.item} — ${f.reason}`));
+            return lines.join('\n');
+          }
+          if (this.exportFormat === 'markdown') {
+            const lines = [
+              `# BriefReady Scope — ${this.selectedProfileName}`,
+              '',
+              `**Summary:** ${this.audit.short_summary}`,
+              '',
+              '## Confirmed Scope',
+              ...(this.audit.confirmed_brief || []).map(x => `- **${x.label}:** ${x.detail} (*"${x.quote}"*)`),
+              '',
+              '## Locked Items (To Be Confirmed)',
+              ...(this.audit.unclear_or_missing || []).map(x => `- **${x.item}** [Locked]: ${x.reason}`),
+              '',
+              '## Client Clarification Message',
+              '```text',
+              this.audit.clarification_draft?.ready_message || '',
+              '```'
+            ];
+            return lines.join('\n');
+          }
+          return [
+            `PROFILE: ${this.selectedProfileName}`,
+            `SUMMARY: ${this.audit.short_summary}`,
+            '',
+            'IN SCOPE:',
+            ...(this.audit.scope_matrix?.in_scope || []).map(x => `  • ${x}`),
+            '',
+            'NEEDS SIGN-OFF:',
+            ...(this.audit.scope_matrix?.needs_sign_off || []).map(x => `  • ${x}`),
+            '',
+            'OUT OF SCOPE / GUARDED:',
+            ...(this.audit.scope_matrix?.out_of_scope || []).map(x => `  • ${x}`),
+            '',
+            'LOCKED ITEMS (TO BE CONFIRMED):',
+            ...(this.audit.unclear_or_missing || []).map(x => `  • ${x.item} — ${x.reason}`)
+          ].join('\n');
+        },
+
+        async copyText(text) {
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            this.copied = true;
+            setTimeout(() => (this.copied = false), 1500);
+          } catch {}
+        },
+
+        downloadExport() {
+          const ext = this.exportFormat === 'json' ? 'json' : (this.exportFormat === 'markdown' ? 'md' : 'txt');
+          const blob = new Blob([this.exportPayload()], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `briefready-scope.${ext}`;
+          a.click();
+          URL.revokeObjectURL(url);
         }
-      } catch {}
-    },
-
-    persistProfiles() {
-      try {
-        sessionStorage.setItem('briefready_profiles', JSON.stringify(this.profiles));
-      } catch {}
-    },
-
-    activeProfile() {
-      return this.profiles.find(p => p.id === this.activeProfileId) || this.profiles[0];
-    },
-
-    profileKey(p) {
-      return JSON.stringify(p || {});
-    },
-
-    profileSummary(p) {
-      if (!p) return '';
-      const parts = [];
-      if (p.tech_stack) parts.push(`Stack: ${p.tech_stack}`);
-      if (p.standard_timeline) parts.push(`Timing: ${p.standard_timeline}`);
-      if (p.agency_rules?.length) parts.push(`Rules: ${p.agency_rules.join(', ')}`);
-      return parts.join(' · ') || 'No extra profile constraints.';
-    },
-
-    toggleProfileForm() {
-      this.showProfileForm = !this.showProfileForm;
-      if (this.showProfileForm) {
-        const p = this.activeProfile();
-        this.draftProfile = {
-          name: p ? `${p.name} (Custom)` : '',
-          tech_stack: p?.tech_stack || '',
-          standard_timeline: p?.standard_timeline || '',
-          rulesText: (p?.agency_rules || []).join(', ')
-        };
-      }
-    },
-
-    saveProfile() {
-      const name = (this.draftProfile.name || '').trim();
-      if (!name) {
-        this.error = 'Enter a profile name first.';
-        return;
-      }
-      const id = 'prof-' + Date.now();
-      const created = {
-        id,
-        name,
-        tech_stack: (this.draftProfile.tech_stack || '').trim(),
-        standard_timeline: (this.draftProfile.standard_timeline || '').trim(),
-        agency_rules: (this.draftProfile.rulesText || '').split(',').map(s => s.trim()).filter(Boolean)
       };
-      this.profiles.push(created);
-      this.activeProfileId = id;
-      this.showProfileForm = false;
-      this.error = '';
-      this.persistProfiles();
-      if (this.autoRefresh && this.isStale()) {
-        this.run();
-      }
-    },
-
-    deleteActiveProfile() {
-      if (this.profiles.length <= 1) return;
-      this.profiles = this.profiles.filter(p => p.id !== this.activeProfileId);
-      this.activeProfileId = this.profiles[0].id;
-      this.persistProfiles();
-      if (this.autoRefresh && this.isStale()) {
-        this.run();
-      }
-    },
-
-    onProfileChange() {
-      if (this.autoRefresh && this.isStale()) {
-        this.run();
-      }
-    },
-
-    onTextInput(val) {
-      this.raw = val;
-      if (this.autoRefresh && this.result && this.raw.trim() && this.isStale()) {
-        this.run();
-      }
-    },
-
-    isStale() {
-      return Boolean(this.result) && (
-        this.raw !== this.auditedText ||
-        this.profileKey(this.activeProfile()) !== this.auditedProfileKey
-      );
-    },
-
-    get gaps() {
-      return this.result ? this.result.audit.filter(a => a.status !== 'confirmed') : [];
-    },
-
-    get segments() {
-      const t = this.auditedText || this.raw;
-      const r = [];
-      if (this.result) {
-        for (const a of this.result.audit) {
-          if (a.quote_verified && a.quote) {
-            let pos = 0;
-            while (pos < t.length) {
-              const idx = t.indexOf(a.quote, pos);
-              if (idx < 0) break;
-              r.push([idx, idx + a.quote.length]);
-              pos = idx + Math.max(a.quote.length, 1);
-            }
-          }
-        }
-      }
-      r.sort((a, b) => a[0] - b[0]);
-      const m = [];
-      for (const x of r) {
-        const l = m[m.length - 1];
-        if (l && x[0] <= l[1]) {
-          l[1] = Math.max(l[1], x[1]);
-        } else {
-          m.push([...x]);
-        }
-      }
-      const out = [];
-      let p = 0;
-      for (const [s, e] of m) {
-        if (s > p) out.push({ t: t.slice(p, s), hl: false });
-        out.push({ t: t.slice(s, e), hl: true });
-        p = e;
-      }
-      if (p < t.length) out.push({ t: t.slice(p), hl: false });
-      return out;
-    },
-
-    clearAll() {
-      this.raw = '';
-      this.auditedText = '';
-      this.auditedProfileKey = '';
-      this.result = null;
-      this.added = [];
-      this.error = '';
-      this.editing = true;
-    },
-
-    enforceUnconfirmed(it) {
-      if (
-        it.locked &&
-        (
-          !it.value ||
-          !it.value.trim() ||
-          it.value.trim().toLowerCase() !== 'to be confirmed'
-        )
-      ) {
-        it.value = 'To be confirmed';
-      }
-    },
-
-    async run() {
-      if (this.loading || !this.raw.trim()) return;
-      this.loading = true;
-      this.error = '';
-      const prof = this.activeProfile();
-
-      try {
-        const payload = {
-          text: this.raw,
-          profile: prof ? {
-            name: prof.name,
-            tech_stack: prof.tech_stack || '',
-            standard_timeline: prof.standard_timeline || '',
-            agency_rules: prof.agency_rules || []
-          } : null
-        };
-
-        const res = await fetch('/api/audit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        const contentType = res.headers.get('content-type') || '';
-        const data = contentType.includes('application/json') ? await res.json() : {};
-
-        if (!res.ok) {
-          throw new Error(
-            typeof data.detail === 'string'
-              ? data.detail
-              : 'Check that the message is not empty or too long.'
-          );
-        }
-
-        this.result = data;
-        this.auditedText = this.raw;
-        this.auditedProfileKey = this.profileKey(prof);
-        this.added = [];
-        this.editing = false;
-      } catch (e) {
-        this.error = e.message || 'Something went wrong. Try again.';
-      } finally {
-        this.loading = false;
-      }
-    },
-
-    add(s) {
-      const targetKey = s.category === 'deliverable' ? 'checklist' : 'brief';
-      const uniqueId = 'x-' + (s.id || Date.now()) + '-' + this.result[targetKey].length;
-      this.result[targetKey].push({
-        id: uniqueId,
-        label: s.text,
-        value: 'To be confirmed',
-        status: 'to_confirm',
-        source_quote: s.quote,
-        locked: true,
-        done: false
-      });
-      this.added.push(s.id);
-    },
-
-    clarificationChecklistText() {
-      if (!this.result) return '';
-      const lines = ['CLIENT CLARIFICATION CHECKLIST', ''];
-      for (const q of this.result.questions) {
-        lines.push(`[ ] ${q.rank}. ${q.question}${q.topic ? ` (${q.topic})` : ''}`);
-      }
-      const lockedItems = [
-        ...(this.result.brief || []),
-        ...(this.result.checklist || [])
-      ].filter(
-        i =>
-          i.locked ||
-          (i.value || '').trim().toLowerCase() === 'to be confirmed'
-      );
-      if (lockedItems.length) {
-        lines.push('', 'Locked items awaiting confirmation:');
-        for (const li of lockedItems) {
-          lines.push(`[ ] ${li.label}`);
-        }
-      }
-      return lines.join('\n');
-    },
-
-    exportPayload() {
-      if (!this.result) return '';
-      const prof = this.activeProfile();
-      const confirmedBrief = (this.result.brief || []).filter(i => !i.locked);
-      const confirmedChecklist = (this.result.checklist || []).filter(i => !i.locked);
-      const openItems = [
-        ...(this.result.brief || []),
-        ...(this.result.checklist || [])
-      ].filter(i => i.locked);
-
-      if (this.exportFormat === 'json') {
-        return JSON.stringify({
-          profile: prof?.name || 'General',
-          summary: this.result.summary,
-          confirmed_brief: confirmedBrief,
-          confirmed_deliverables: confirmedChecklist,
-          locked_open_items: openItems.map(i => ({
-            id: i.id,
-            label: i.label,
-            quote: i.source_quote || null
-          })),
-          questions: this.result.questions
-        }, null, 2);
-      }
-
-      if (this.exportFormat === 'clarification') {
-        return this.clarificationChecklistText();
-      }
-
-      if (this.exportFormat === 'markdown') {
-        const md = [
-          `# Scope Summary — ${prof?.name || 'BriefReady'}`,
-          '',
-          this.result.summary,
-          '',
-          '## Confirmed Brief',
-          ...(confirmedBrief.length
-            ? confirmedBrief.map(i => `- **${i.label}:** ${i.value}`)
-            : ['- None confirmed yet']),
-          '',
-          '## Confirmed Deliverables',
-          ...(confirmedChecklist.length
-            ? confirmedChecklist.map(i => `- [${i.done ? 'x' : ' '}] **${i.label}:** ${i.value}`)
-            : ['- None confirmed yet']),
-          '',
-          '## Locked / Open Items',
-          ...(openItems.length
-            ? openItems.map(i => `- **${i.label}** (Locked)`)
-            : ['- None']),
-          '',
-          '## Client Questions',
-          ...(this.result.questions.length
-            ? this.result.questions.map(q => `${q.rank}. ${q.question}`)
-            : ['- None'])
-        ];
-        return md.join('\n');
-      }
-
-      return [
-        `PROFILE: ${prof?.name || 'General'}`,
-        `SUMMARY: ${this.result.summary}`,
-        '',
-        'CONFIRMED BRIEF:',
-        ...(confirmedBrief.length
-          ? confirmedBrief.map(i => `• ${i.label}: ${i.value}`)
-          : ['• None confirmed yet']),
-        '',
-        'CONFIRMED DELIVERABLES:',
-        ...(confirmedChecklist.length
-          ? confirmedChecklist.map(i => `• [${i.done ? 'x' : ' '}] ${i.label}: ${i.value}`)
-          : ['• None confirmed yet']),
-        '',
-        'LOCKED ITEMS (AWAITING CONFIRMATION):',
-        ...(openItems.length
-          ? openItems.map(i => `• ${i.label}`)
-          : ['• None'])
-      ].join('\n');
-    },
-
-    downloadExport() {
-      if (!this.result) return;
-      const fmtObj = this.exportFormats.find(f => f.id === this.exportFormat) || this.exportFormats[0];
-      const content = this.exportPayload();
-      const mime = this.exportFormat === 'json' ? 'application/json' : 'text/plain;charset=utf-8';
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `briefready-${fmtObj.id}.${fmtObj.ext}`;
-      a.click();
-      URL.revokeObjectURL(url);
-    },
-
-    toText(k) {
-      return this.result[k].map(i => {
-        if (k === 'checklist') {
-          const mark = i.done ? 'x' : ' ';
-          return `[${mark}] ${i.label}: ${i.locked ? 'Locked' : i.value}`;
-        }
-        return `- ${i.label}: ${i.locked ? 'Locked' : i.value}`;
-      }).join('\n');
-    },
-
-    async copy(text, key) {
-      try {
-        await navigator.clipboard.writeText(text);
-        this.copied = key;
-        setTimeout(() => {
-          if (this.copied === key) this.copied = '';
-        }, 1500);
-      } catch {
-        this.error = 'Copy was blocked by the browser.';
-      }
     }
-  };
-}
-</script>
+  </script>
 </body>
 </html>
