@@ -1,33 +1,36 @@
-"""Request-specific suggestions. Each must be grounded in a verbatim quote;
-all are surfaced as 'To be confirmed', never as scope."""
-from .guardrails import normalize, verify_quote
-from .schemas import AIEvaluation, Suggestion
-
-MAX_SUGGESTIONS = 6
+﻿from typing import List, Tuple
+from app.guardrails import normalize, verify_quote
+from app.schemas import AIEvaluation, EditableItem, TBC
 
 
-def build_suggestions(raw: str, ev: AIEvaluation, existing_topics: list[str]) -> tuple[list[Suggestion], int]:
-    seen = {normalize(t).lower() for t in existing_topics if t and t.strip()}
-    out: list[Suggestion] = []
+def build_suggestions(
+    raw_text: str,
+    evaluation: AIEvaluation,
+    existing_labels: List[str],
+) -> Tuple[List[EditableItem], int]:
+    accepted: List[EditableItem] = []
+    seen = {normalize(lbl).lower() for lbl in existing_labels if lbl}
     dropped = 0
 
-    for s in ev.suggestions:
-        text = s.text.strip()
-        key = normalize(text).lower()
-        if not text or not key or key in seen or not verify_quote(s.quote, raw):
+    for idx, sug in enumerate(evaluation.suggestions, start=1):
+        label = normalize(sug.text)
+        key = label.lower()
+        if not label or key in seen:
             dropped += 1
             continue
-        if len(out) >= MAX_SUGGESTIONS:
+        if not verify_quote(sug.quote, raw_text):
             dropped += 1
             continue
         seen.add(key)
-        out.append(
-            Suggestion(
-                id=f"sug-{s.category}-{len(out) + 1}",
-                text=text,
-                category=s.category,
-                quote=s.quote.strip() if s.quote else None,
+        accepted.append(
+            EditableItem(
+                id=f"sug-{idx}",
+                label=label,
+                value=TBC,
+                status="to_confirm",
+                locked=True,
+                quote=normalize(sug.quote),
             )
         )
 
-    return out, dropped
+    return accepted, dropped
