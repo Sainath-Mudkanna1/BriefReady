@@ -237,15 +237,14 @@ textarea {
 }
 
 /* Export preview */
-
-pre {
+pre,
+.export-preview {
   border-radius: 16px !important;
-  background: #172b35 !important;
-  color: #e9f2ef !important;
-  border: 1px solid rgba(255,255,255,.08) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+  background-color: #172b35 !important;
+  color: #f4f8f7 !important;
+  border: 1px solid rgba(23, 43, 53, 0.25) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
-
 /* Soft surfaces */
 
 .bg-paper\/50,
@@ -712,7 +711,7 @@ input[type="checkbox"] {
             </template>
           </div>
 
-          <pre class="rounded-xl bg-paper/60 border border-ink/10 p-3 text-xs leading-relaxed overflow-x-auto max-h-64 whitespace-pre-wrap font-mono text-ink/90" x-text="exportPayload()"></pre>
+          <pre class="export-preview rounded-xl p-3.5 text-xs leading-relaxed overflow-x-auto max-h-64 whitespace-pre-wrap font-mono" x-text="exportPayload()"></pre>
         </div>
 
         <!-- Unclear and Missing -->
