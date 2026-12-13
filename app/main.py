@@ -1,9 +1,5 @@
-"""BriefReady: stateless. The request text is processed in memory and never stored or logged."""
 from pathlib import Path
-from fastapi.templating import Jinja2Templates
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
@@ -32,7 +28,7 @@ async def index(request: Request):
 async def audit(req: AuditRequest, response: Response):
     response.headers["Cache-Control"] = "no-store"
     try:
-        ev = await evaluate_request(req.text)
+        ev = await evaluate_request(req.text, profile=req.profile)
     except GeminiConfigError as e:
         raise HTTPException(503, str(e))
     except GeminiError as e:
@@ -41,9 +37,15 @@ async def audit(req: AuditRequest, response: Response):
     g = apply_guardrails(req.text, ev)
     suggestions, dropped = build_suggestions(req.text, ev, [a.topic for a in g.audit])
     g.report.dropped_suggestions = dropped
-    return AuditResponse(summary=ev.summary.strip(), audit=g.audit, questions=g.questions,
-                         suggestions=suggestions, brief=g.brief, checklist=g.checklist,
-                         guardrail=g.report)
+    return AuditResponse(
+        summary=ev.summary.strip(),
+        audit=g.audit,
+        questions=g.questions,
+        suggestions=suggestions,
+        brief=g.brief,
+        checklist=g.checklist,
+        guardrail=g.report,
+    )
 
 
 @app.get("/healthz")

@@ -37,8 +37,16 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ClientProfileContext(Strict):
+    name: str = Field(default="General", max_length=120)
+    tech_stack: str = Field(default="", max_length=300)
+    standard_timeline: str = Field(default="", max_length=300)
+    agency_rules: list[str] = Field(default_factory=list, max_length=20)
+
+
 class AuditRequest(Strict):
     text: str = Field(max_length=8000)
+    profile: Optional[ClientProfileContext] = None
 
     @field_validator("text")
     @classmethod

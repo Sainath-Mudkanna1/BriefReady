@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.guardrails import apply_guardrails, normalize, verify_quote
-from app.schemas import AIEvaluation, AIItem, AISuggestion, EditableItem, TBC
+from app.schemas import AIEvaluation, AIItem, AISuggestion, AuditRequest, ClientProfileContext, EditableItem, TBC
 from app.suggestions import build_suggestions
 
 RAW = "We need a \u201cmodern logo\u201d in  blue.\nLaunch is soon."
@@ -107,3 +107,16 @@ def test_suggestions_must_be_grounded_and_unique():
     )
     out, dropped = build_suggestions(RAW, ev, [])
     assert len(out) == 1 and dropped == 2 and out[0].value == TBC
+
+
+def test_audit_request_accepts_profile():
+    req = AuditRequest(
+        text="Need a landing page",
+        profile=ClientProfileContext(
+            name="Web Studio",
+            tech_stack="React",
+            standard_timeline="Confirm launch date",
+            agency_rules=["Scope sign-off"],
+        ),
+    )
+    assert req.profile is not None and req.profile.name == "Web Studio"

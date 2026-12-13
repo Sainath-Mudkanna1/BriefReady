@@ -1,3 +1,5 @@
+"""Deterministic post-processing guardrails that enforce verbatim quote proof
+and lock unconfirmed items to 'To be confirmed'."""
 import re
 import unicodedata
 from typing import Optional
@@ -10,7 +12,6 @@ from app.schemas import (
     EditableItem,
     GuardrailReport,
     RankedQuestion,
-    Suggestion,
     TBC,
 )
 
@@ -54,8 +55,9 @@ def apply_guardrails(raw_text: str, evaluation: AIEvaluation) -> AuditResponse:
     verified_quotes = 0
 
     for idx, ai_item in enumerate(evaluation.items, start=1):
-        has_quote = verify_quote(ai_item.quote, raw_text)
-        clean_quote = ai_item.quote if has_quote else None
+        is_missing = ai_item.verdict == "missing"
+        has_quote = False if is_missing else verify_quote(ai_item.quote, raw_text)
+        clean_quote = ai_item.quote.strip() if (has_quote and ai_item.quote) else None
         if has_quote:
             verified_quotes += 1
 
@@ -65,6 +67,7 @@ def apply_guardrails(raw_text: str, evaluation: AIEvaluation) -> AuditResponse:
                     topic=ai_item.topic,
                     category=ai_item.category,
                     status="confirmed",
+                    verdict=ai_item.verdict,
                     quote=clean_quote,
                     quote_verified=True,
                     reason=ai_item.reason,
@@ -73,7 +76,7 @@ def apply_guardrails(raw_text: str, evaluation: AIEvaluation) -> AuditResponse:
             ed = EditableItem(
                 id=_slug_id(ai_item.category, ai_item.topic, idx),
                 label=ai_item.topic,
-                value=clean_quote,
+                value=clean_quote or TBC,
                 status="confirmed",
                 source_quote=clean_quote,
                 locked=False,
@@ -82,18 +85,17 @@ def apply_guardrails(raw_text: str, evaluation: AIEvaluation) -> AuditResponse:
         else:
             if ai_item.verdict == "clear" and not has_quote:
                 status = "unclear"
-                reason = f"{ai_item.reason} (Downgraded: no verified verbatim quote in request.)"
+                reason = f"{ai_item.reason} (Downgraded: no verified verbatim quote in request.)".strip()
                 downgraded.append(
                     Downgrade(
                         topic=ai_item.topic,
                         reason="Clear verdict downgraded because quote was missing or not found verbatim.",
                     )
                 )
-            elif ai_item.verdict == "missing":
+            elif is_missing:
                 status = "missing"
                 reason = ai_item.reason
             else:
-                # Preserves Gemini's semantic verdict (vague, ambiguous, inaccurate)
                 status = "unclear"
                 reason = ai_item.reason
 
@@ -102,6 +104,7 @@ def apply_guardrails(raw_text: str, evaluation: AIEvaluation) -> AuditResponse:
                     topic=ai_item.topic,
                     category=ai_item.category,
                     status=status,
+                    verdict=ai_item.verdict,
                     quote=clean_quote,
                     quote_verified=has_quote,
                     reason=reason,
@@ -126,22 +129,6 @@ def apply_guardrails(raw_text: str, evaluation: AIEvaluation) -> AuditResponse:
             q_text = (ai_item.question or "").strip() or f"Can you clarify: {ai_item.topic}?"
             question_candidates.append((ai_item.priority, idx, ai_item.topic, q_text))
 
-    suggestions: list[Suggestion] = []
-    dropped_suggestions = 0
-    for s_idx, sug in enumerate(evaluation.suggestions, start=1):
-        if verify_quote(sug.quote, raw_text):
-            suggestions.append(
-                Suggestion(
-                    id=_slug_id("sug", sug.category, s_idx),
-                    text=sug.text,
-                    category=sug.category,
-                    quote=sug.quote,
-                    value=TBC,
-                )
-            )
-        else:
-            dropped_suggestions += 1
-
     question_candidates.sort(key=lambda t: (-t[0], t[1]))
     ranked_questions = [
         RankedQuestion(rank=rank, topic=topic, question=q_text)
@@ -153,14 +140,14 @@ def apply_guardrails(raw_text: str, evaluation: AIEvaluation) -> AuditResponse:
         verified_quotes=verified_quotes,
         locked_items=locked_items,
         downgraded=downgraded,
-        dropped_suggestions=dropped_suggestions,
+        dropped_suggestions=0,
     )
 
     response = AuditResponse(
         summary=evaluation.summary,
         audit=audit_items,
         questions=ranked_questions,
-        suggestions=suggestions,
+        suggestions=[],
         brief=brief_items,
         checklist=checklist_items,
         guardrail=guardrail,
